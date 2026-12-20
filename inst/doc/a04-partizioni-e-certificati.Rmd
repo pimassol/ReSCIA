@@ -1,0 +1,192 @@
+---
+title: "04 - Partizioni, derivazione simbolica e lettura dei certificati"
+author: "Pierpaolo Massoli"
+date: "19 dicembre 2026"
+lang: it
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{04 - Partizioni, derivazione simbolica e lettura dei certificati}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(ReSCIA)
+knitr::opts_chunk$set(collapse=TRUE, comment="#>")
+```
+
+## Un'esigenza gia' riconosciuta nel manuale
+
+Il manuale CONCORD (cap. 1, p. 17; cap. 4, p. 34) riconosce che la
+derivazione puo' diventare onerosa e richiama la suddivisione degli edit.
+Il partizionamento non nasce con ReSCIA. Questa implementazione aggiunge
+una preparazione verificata dei blocchi, supporti simbolici fra i separatori,
+cache e diagnosi esplicite del completamento.
+
+Per default `scia_run_classic()` tenta la derivazione globale e ricorre alle
+partizioni se la derivazione rimane incompleta. `start="partition"`
+sceglie esplicitamente le partizioni dall'inizio. Questa vignetta usa
+l'avvio diretto per rendere visibili i suoi meccanismi su un caso piccolo.
+
+## Variabili proprie e separatori
+
+Un blocco possiede campi che puo' modificare e puo' includere campi gia'
+trattati, usati per collegarsi agli altri blocchi. Questi ultimi costituiscono
+il separatore in ingresso e vengono mantenuti ai valori gia' accettati.
+Fissita' assolute e strati sono mantenuti come parametri simbolici.
+
+`target_size` limita le variabili **proprie** di un blocco; `max_bag_size`
+comprende anche quelle di collegamento. Il numero di blocchi e la loro
+dimensione totale sono risultati della pianificazione, non sinonimi di
+`target_size`.
+
+## Preparare senza modificare dati
+
+```{r preparazione}
+nomi <- LETTERS[1:6]
+schema <- scia_schema(setNames(rep(list(c("0","1")),6L),nomi))
+regole <- c("A(1) B(1)","B(1) C(1)","C(1) D(1)",
+             "D(1) E(1)","E(1) F(1)")
+modello <- scia_compile(schema,regole)
+controlli <- list(
+  target_size=2L,max_bag_size=3L,single_only=TRUE,
+  allow_reorder=FALSE,adaptive=FALSE,closure_scope="mutable",
+  derivation_time_limit=20,planning_time_limit=120
+)
+preparazione <- scia_prepare_partitions(modello,control=controlli,
+                                        workers=1L,verbose=FALSE)
+stopifnot(preparazione$status=="ready",preparazione$separator_guards_complete)
+knitr::kable(preparazione$plan$table[,c("partition","owned","bag_size")])
+```
+
+`scia_prepare_partitions()` riceve il modello, non i valori corretti dei
+record. Prima di accettare il piano completa tutte le derivazioni richieste
+e propaga a ritroso i vincoli sui separatori. Il messaggio da un suffisso
+descrive quali valori del separatore consentono un completamento logico
+in quel suffisso. Non trasporta un costo futuro minimo ne' garantisce
+l'esistenza di donatori compatibili.
+
+Un punteggio strutturale ordina le proposte; il punteggio non certifica
+che la derivazione terminera'. I piloti e le verifiche di completezza
+decidono se un piano e' accettabile entro le risorse disponibili.
+
+## Le due modalita' di derivazione
+
+| Modalita' | Variabili eliminate nella saturazione FH | Certificato |
+| --- | --- | --- |
+| `full` | Tutte le variabili del blocco | Chiusura completa del blocco |
+| `mutable` | Tutte quelle modificabili; condizioni sui fissi conservate | Completezza sui modificabili sotto parametri simbolici |
+
+In `mutable` il valore di un separatore non viene fissato ai dati osservati
+per generare il modello. Sono mantenute insieme le condizioni relative a
+tutti i suoi valori. Durante la correzione del singolo record il separatore
+assume il valore gia' accettato nei blocchi precedenti.
+
+```{r completezza}
+knitr::kable(data.frame(
+  partizione=preparazione$plan$table$partition,
+  chiusura_full=vapply(preparazione$models,function(x)isTRUE(x$complete),logical(1)),
+  completa_sui_modificabili=vapply(preparazione$models,
+                                  function(x)isTRUE(x$mutable_derivation_complete),logical(1))
+))
+```
+
+I modelli `mutable` mantengono `complete=FALSE` e una certificazione separata
+per i campi modificabili. L'equivalenza con la copertura della chiusura full
+vale sotto i medesimi parametri fissi. Non si dichiara di aver calcolato
+una chiusura completa anche rispetto all'eliminazione di quei parametri.
+
+Se si rende modificabile un campo prima fisso, il certificato precedente
+non basta: occorre una derivazione coerente con la nuova fissita'. Il greedy,
+che conta gli edit della matrice, puo' seguire traiettorie diverse su matrici
+logicamente equivalenti; l'equivalenza del problema esatto non e' una
+promessa di identita' delle traiettorie greedy.
+
+## Correggere e leggere i risultati
+
+```{r correzione}
+dati <- as.data.frame(setNames(rep(list(c("1","0")),6L),nomi))
+risultato <- scia_run_classic(modello,dati,start="partition",workers=1L,
+                             partition_control=controlli,verbose=FALSE)
+stopifnot(risultato$after$n_invalid==0L,
+          !risultato$derivation_complete,
+          risultato$all_partition_derivations_complete)
+scia_report(risultato)$summary
+knitr::kable(risultato$diagnostics[,c("record","status","actual_changes",
+                                    "local_cost_certified","certified")])
+stopifnot(!any(risultato$diagnostics$certified[!risultato$before$valid]))
+```
+
+| Campo | Interpretazione |
+| --- | --- |
+| `after$valid` | Il record finale rispetta domini ed edit |
+| `all_partition_derivations_complete` | Completezza pertinente di tutti i blocchi |
+| `all_full_partition_derivations_complete` | Chiusura full di tutti i blocchi |
+| `separator_guards_complete` | Supporti simbolici completati |
+| `actual_changes` | Numero di celle realmente cambiate |
+| `local_cost_certified` | Costi locali certificati sotto le scelte precedenti |
+| `certified` | Certificato globale secondo i controlli previsti |
+
+Un record gia' coerente ha costo globale ottimo zero. Per un record corretto
+in partizioni dipendenti, gli ottimi locali condizionati non certificano la
+somma come ottimo globale. Un prefisso che lascia un completamento logico
+puo' comunque condizionare il costo delle correzioni successive.
+
+Per richiedere un audit globale separato:
+
+```{r audit-opzionale, eval=FALSE, purl=FALSE}
+controlli$certify_global <- TRUE
+audit <- scia_run_classic(modello,dati,start="partition",workers=1L,
+                          partition_control=controlli,verbose=FALSE)
+audit$diagnostics[,c("actual_cost","global_optimal_cost","certified")]
+```
+
+L'audit non sostituisce la proposta gia' ottenuta dalle partizioni. La
+certificazione dipende dall'esito dell'audit e dal confronto con il costo
+effettivo; puo' rimanere indisponibile entro i limiti impostati.
+
+## Risorse, checkpoint e ripresa
+
+I tempi sono espressi in **secondi**. Il budget globale, quello della
+preparazione e quello di una derivazione locale hanno scopi diversi.
+
+```{r risorse, eval=FALSE, purl=FALSE}
+controlli$derivation_time_limit <- 600
+controlli$planning_time_limit <- 1800
+controlli$max_edits <- 100000L
+controlli$max_created <- 200000L
+controlli$cache_dir <- "D:/MIO_LAVORO/cache_ReSCIA"
+risultato <- scia_run_classic(modello,dati,workers=6L,
+  derivation_time_limit=600,partition_control=controlli,
+  checkpoint="D:/MIO_LAVORO/checkpoint_ReSCIA.rds")
+```
+
+I limiti sono cooperativi. Un arresto per risorse non dimostra che gli edit
+siano contraddittori. Se la preparazione non e' verificata, il percorso
+classico restituisce lo stato incompleto senza avviare la correzione.
+Le cache distinguono domini, fissita', scope e vincoli ricevuti. Per il cambio
+da RSCIA a ReSCIA usare cache e checkpoint nuovi.
+
+## Il caso FL525 documentato
+
+Il run Windows del 19 dicembre 2026, eseguito con **RSCIA 0.7.0**, ha usato
+75 variabili e 657 edit espliciti. Nove partizioni, con al massimo dieci
+variabili proprie e 34 totali, hanno corretto tutti i 13.774 record
+inizialmente incoerenti. Il dataset finale conta 30.000 record coerenti,
+70.541 celle cambiate e zero irrisolti. I 16.226 gia' validi restano invariati.
+
+Il controllo indipendente sui file esportati ha verificato tutti i domini e
+i 657 edit originali. La certificazione dei record corretti rimane locale
+condizionata; quelli gia' validi sono ottimi globali a costo zero.
+Questi risultati sono storici e non sono una nuova esecuzione FL525 della
+versione di ReSCIA che contiene questa vignetta. Consultare `docs/VALIDATION.md`
+nel repository per provenienza e controlli del pacchetto.
+
+## Riferimenti
+
+Istat (2004), *CONCORD V. 1.0*, pp. 17, 34 e 49-60, appendice metodologica.
+Dettagli dei parametri: `help("scia_prepare_partitions")` e
+`help("scia_run_classic")`. La distinzione fra certificati locali e globali
+e' parte esplicita dell'interpretazione dei risultati ReSCIA.

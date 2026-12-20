@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it">
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Pierpaolo Massoli" />
+
+
+<title>03 - Fissita, costi e imputazione: scelte dell’utente e novita di ReSCIA</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">03 - Fissita, costi e imputazione: scelte
+dell’utente e novita di ReSCIA</h1>
+<h4 class="author">Pierpaolo Massoli</h4>
+<h4 class="date">19 dicembre 2026</h4>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#tre-significati-diversi-da-tenere-distinti" id="toc-tre-significati-diversi-da-tenere-distinti">Tre significati
+diversi da tenere distinti</a></li>
+<li><a href="#un-cambiamento-economico-e-una-variabile-affidabile" id="toc-un-cambiamento-economico-e-una-variabile-affidabile">Un
+cambiamento economico e una variabile affidabile</a></li>
+<li><a href="#copertura-esatta-e-greedy-storico" id="toc-copertura-esatta-e-greedy-storico">Copertura esatta e greedy
+storico</a></li>
+<li><a href="#donatori-strati-e-sequenza-di-imputazione" id="toc-donatori-strati-e-sequenza-di-imputazione">Donatori, strati e
+sequenza di imputazione</a></li>
+<li><a href="#controllare-luso-dei-donatori-e-le-forzature" id="toc-controllare-luso-dei-donatori-e-le-forzature">Controllare l’uso
+dei donatori e le forzature</a></li>
+<li><a href="#riferimenti" id="toc-riferimenti">Riferimenti</a></li>
+</ul>
+</div>
+
+<div id="tre-significati-diversi-da-tenere-distinti" class="section level2">
+<h2>Tre significati diversi da tenere distinti</h2>
+<p>Il manuale CONCORD distingue la fissita’ delle variabili (par.
+4.2.4.1, pp. 51-52) dai pesi delle distribuzioni per l’imputazione (par.
+4.2.4.2, p. 53). ReSCIA espone anche costi positivi di cambiamento nella
+copertura esatta. Questi strumenti agiscono in punti diversi del
+procedimento.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parametro</th>
+<th>Che cosa controlla</th>
+<th>Riferimento</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fixity</code> nello schema</td>
+<td>Priorita’ dei campi; 9 significa immutabile</td>
+<td><code>VARFIX.dat</code></td>
+</tr>
+<tr class="even">
+<td><code>weights</code></td>
+<td>Costo dei cambiamenti nel livello di fissita’ ammissibile</td>
+<td>Localizzazione esatta</td>
+</tr>
+<tr class="odd">
+<td><code>keys</code></td>
+<td>Strato dei donatori; campi resi immutabili</td>
+<td>Chiavi in <code>VARFIX.dat</code></td>
+</tr>
+<tr class="even">
+<td><code>match</code></td>
+<td>Corrispondenza donatore/destinatario nella selezione</td>
+<td>Metadati di matching</td>
+</tr>
+<tr class="odd">
+<td><code>marginal</code></td>
+<td>Campi da imputare mediante frequenze marginali</td>
+<td>Imputazione sequenziale</td>
+</tr>
+<tr class="even">
+<td><code>marginal_weights</code>, <code>pesi_adjustments</code></td>
+<td>Supporto e masse per la forzatura</td>
+<td>Distribuzioni e <code>PESI.dat</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>I pesi di <code>PESI.dat</code> non sono i costi
+<code>weights</code> della localizzazione.</strong> I primi cambiano la
+distribuzione dei valori da imputare; i secondi cambiano il costo della
+scelta di quali campi modificare.</p>
+</div>
+<div id="un-cambiamento-economico-e-una-variabile-affidabile" class="section level2">
+<h2>Un cambiamento economico e una variabile affidabile</h2>
+<p>Consideriamo l’incompatibilita’ A=1 insieme a B=1. Senza priorita’
+diverse, si preferisce cambiare il campo con il costo minore.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>domini <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">A=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>), <span class="at">B=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>))</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>osservato <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">A=</span><span class="st">&quot;1&quot;</span>, <span class="at">B=</span><span class="st">&quot;1&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>schema <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(domini)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>modello <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema,<span class="st">&quot;A(1) B(1)&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>completo <span class="ot">&lt;-</span> <span class="fu">scia_derive_classic</span>(modello,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>localizzazione <span class="ot">&lt;-</span> <span class="fu">scia_localize_classic</span>(completo,osservato,</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>                                        <span class="at">weights=</span><span class="fu">c</span>(<span class="at">A=</span><span class="dv">10</span>,<span class="at">B=</span><span class="dv">1</span>),<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>scelti <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">paste</span>(x<span class="sc">$</span>variables[x<span class="sc">$</span>details[[<span class="dv">1</span><span class="dt">L</span>]]<span class="sc">$</span>selected],<span class="at">collapse=</span><span class="st">&quot;, &quot;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">scelti</span>(localizzazione)<span class="sc">==</span><span class="st">&quot;B&quot;</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>localizzazione<span class="sc">$</span>diagnostics[,<span class="fu">c</span>(<span class="st">&quot;status&quot;</span>,<span class="st">&quot;cost&quot;</span>,<span class="st">&quot;fixity_level&quot;</span>)]</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="co">#&gt;    status cost fixity_level</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co">#&gt; 1 optimal    1            0</span></span></code></pre></div>
+<p>Ora assegniamo a B una fissita’ maggiore. Il programma cerca prima
+una soluzione usando i campi con fissita’ piu’ bassa, poi ottimizza il
+costo fra le soluzioni consentite a quel livello.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>schema_priorita <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(domini,<span class="at">fixity=</span><span class="fu">c</span>(<span class="at">A=</span><span class="dv">0</span><span class="dt">L</span>,<span class="at">B=</span><span class="dv">1</span><span class="dt">L</span>))</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>modello_priorita <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema_priorita,<span class="st">&quot;A(1) B(1)&quot;</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>completo_priorita <span class="ot">&lt;-</span> <span class="fu">scia_derive_classic</span>(modello_priorita,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>protetto <span class="ot">&lt;-</span> <span class="fu">scia_localize_classic</span>(completo_priorita,osservato,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>                                  <span class="at">weights=</span><span class="fu">c</span>(<span class="at">A=</span><span class="dv">10</span>,<span class="at">B=</span><span class="dv">1</span>),<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">scelti</span>(protetto)<span class="sc">==</span><span class="st">&quot;A&quot;</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>  <span class="at">configurazione=</span><span class="fu">c</span>(<span class="st">&quot;Soli costi&quot;</span>, <span class="st">&quot;B con fissita maggiore&quot;</span>),</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="at">campo=</span><span class="fu">c</span>(<span class="fu">scelti</span>(localizzazione),<span class="fu">scelti</span>(protetto)),</span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="at">costo=</span><span class="fu">c</span>(localizzazione<span class="sc">$</span>diagnostics<span class="sc">$</span>cost,protetto<span class="sc">$</span>diagnostics<span class="sc">$</span>cost)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">configurazione</th>
+<th align="left">campo</th>
+<th align="right">costo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Soli costi</td>
+<td align="left">B</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">B con fissita maggiore</td>
+<td align="left">A</td>
+<td align="right">10</td>
+</tr>
+</tbody>
+</table>
+<p>Il costo maggiore nella seconda riga rispetta una priorita’ esplicita
+dell’utente. Il certificato vale per quel problema, non per un problema
+alternativo privo della priorita’. Definire fissita’ e strati
+<strong>prima</strong> della derivazione; cambiando i campi modificabili
+occorre una preparazione coerente con i nuovi metadati.</p>
+<p>La fissita’ 9 impedisce ogni modifica del campo. Se un campo
+immutabile e’ fuori dominio, una correzione che lo mantenga fisso non
+puo’ risolvere quell’errore: controllare lo stato del record e le
+motivazioni diagnostiche.</p>
+</div>
+<div id="copertura-esatta-e-greedy-storico" class="section level2">
+<h2>Copertura esatta e greedy storico</h2>
+<p>ReSCIA offre <code>exact_cover</code> come default e mantiene
+<code>legacy_greedy</code> per confronti con INSMIN/RANDU. Il greedy
+seleziona secondo coperture locali della matrice e non fornisce in
+generale un certificato di minimo. Il test seguente usa sei edit
+sintetici su nove variabili binarie.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>nomi <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>,<span class="st">&quot;B&quot;</span>,<span class="st">&quot;C&quot;</span>,<span class="st">&quot;D&quot;</span>,<span class="st">&quot;E&quot;</span>,<span class="st">&quot;U1&quot;</span>,<span class="st">&quot;U2&quot;</span>,<span class="st">&quot;U3&quot;</span>,<span class="st">&quot;U4&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>schema_test <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(<span class="fu">setNames</span>(<span class="fu">rep</span>(<span class="fu">list</span>(<span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>)),<span class="fu">length</span>(nomi)),nomi))</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>regole_test <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="st">&quot;A(1) B(1) U1(1)&quot;</span>, <span class="st">&quot;A(1) B(1) U2(1)&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="st">&quot;A(1) C(1) U3(1)&quot;</span>, <span class="st">&quot;A(1) C(1) U4(1)&quot;</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="st">&quot;B(1) D(1)&quot;</span>, <span class="st">&quot;C(1) E(1)&quot;</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>modello_test <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema_test,regole_test)</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>completo_test <span class="ot">&lt;-</span> <span class="fu">scia_derive_classic</span>(modello_test,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>record_test <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">setNames</span>(<span class="fu">rep</span>(<span class="fu">list</span>(<span class="st">&quot;1&quot;</span>),<span class="fu">length</span>(nomi)),nomi))</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>esatto <span class="ot">&lt;-</span> <span class="fu">scia_localize_classic</span>(completo_test,record_test,</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>                               <span class="at">algorithm=</span><span class="st">&quot;exact_cover&quot;</span>,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>greedy <span class="ot">&lt;-</span> <span class="fu">scia_localize_classic</span>(completo_test,record_test,</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>                               <span class="at">algorithm=</span><span class="st">&quot;legacy_greedy&quot;</span>,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>  <span class="at">algoritmo=</span><span class="fu">c</span>(<span class="st">&quot;exact_cover&quot;</span>,<span class="st">&quot;legacy_greedy&quot;</span>),</span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>  <span class="at">campi=</span><span class="fu">c</span>(<span class="fu">scelti</span>(esatto),<span class="fu">scelti</span>(greedy)),</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a>  <span class="at">costo=</span><span class="fu">c</span>(esatto<span class="sc">$</span>diagnostics<span class="sc">$</span>cost,greedy<span class="sc">$</span>diagnostics<span class="sc">$</span>cost),</span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a>  <span class="at">stato=</span><span class="fu">c</span>(esatto<span class="sc">$</span>diagnostics<span class="sc">$</span>status,greedy<span class="sc">$</span>diagnostics<span class="sc">$</span>status)</span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a>))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">algoritmo</th>
+<th align="left">campi</th>
+<th align="right">costo</th>
+<th align="left">stato</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">exact_cover</td>
+<td align="left">B, C</td>
+<td align="right">2</td>
+<td align="left">optimal</td>
+</tr>
+<tr class="even">
+<td align="left">legacy_greedy</td>
+<td align="left">A, C, B</td>
+<td align="right">3</td>
+<td align="left">feasible</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">stopifnot</span>(esatto<span class="sc">$</span>diagnostics<span class="sc">$</span>cost<span class="sc">==</span><span class="dv">2</span>,greedy<span class="sc">$</span>diagnostics<span class="sc">$</span>cost<span class="sc">==</span><span class="dv">3</span>)</span></code></pre></div>
+<p>Qui cambiare B e C basta a coprire tutti gli edit. Il greedy sceglie
+prima A, che figura in quattro edit, e poi richiede altri due campi. E’
+un esempio dimostrativo, non una misura delle prestazioni medie su
+indagini reali. Il confronto delle routine storiche su matrici identiche
+e’ documentato anche dalle 400 fixture sintetiche distribuite con il
+pacchetto.</p>
+</div>
+<div id="donatori-strati-e-sequenza-di-imputazione" class="section level2">
+<h2>Donatori, strati e sequenza di imputazione</h2>
+<p>La copertura identifica i campi da correggere, non i valori da
+assegnare. La procedura classica tenta imputazione ristretta, allargata
+e sequenziale (manuale, pp. 54-56). In ristretta un donatore soddisfa le
+corrispondenze di classe sui campi invariati; nell’allargata si usa la
+regione compatibile; nella sequenziale si sceglie un campo alla volta da
+classi ammissibili.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>schema_strati <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">GRUPPO=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;2&quot;</span>),<span class="at">A=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>),<span class="at">B=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>)),</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">keys=</span><span class="st">&quot;GRUPPO&quot;</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>modello_strati <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema_strati,<span class="st">&quot;A(1) B(1)&quot;</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>dati_strati <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">GRUPPO=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;1&quot;</span>,<span class="st">&quot;2&quot;</span>,<span class="st">&quot;2&quot;</span>),</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>                          <span class="at">A=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>),<span class="at">B=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;1&quot;</span>,<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>))</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>corretto <span class="ot">&lt;-</span> <span class="fu">scia_run_classic</span>(modello_strati,dati_strati,</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>                             <span class="at">weights=</span><span class="fu">c</span>(<span class="at">A=</span><span class="dv">1</span>,<span class="at">B=</span><span class="dv">10</span>),<span class="at">workers=</span><span class="dv">1</span><span class="dt">L</span>,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="fu">stopifnot</span>(corretto<span class="sc">$</span>after<span class="sc">$</span>n_invalid<span class="sc">==</span><span class="dv">0</span><span class="dt">L</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>          <span class="fu">identical</span>(corretto<span class="sc">$</span>data<span class="sc">$</span>GRUPPO,dati_strati<span class="sc">$</span>GRUPPO))</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>corretto<span class="sc">$</span>diagnostics[,<span class="fu">c</span>(<span class="st">&quot;record&quot;</span>,<span class="st">&quot;imputation&quot;</span>,<span class="st">&quot;forced&quot;</span>,<span class="st">&quot;actual_changes&quot;</span>)]</span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a><span class="co">#&gt;   record imputation forced actual_changes</span></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a><span class="co">#&gt; 1      1 restricted      0              1</span></span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a><span class="co">#&gt; 2      2  unchanged      0              0</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a><span class="co">#&gt; 3      3 sequential      0              1</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a><span class="co">#&gt; 4      4  unchanged      0              0</span></span></code></pre></div>
+<p>Le chiavi limitano il serbatoio allo strato del destinatario e sono
+immutabili. La disponibilita’ di un completamento logico non implica la
+disponibilita’ di un donatore adatto. Nel percorso sequenziale, un
+valore obbligato puo’ essere assegnato direttamente; altrimenti si tenta
+il donatore e quindi la forzatura secondo le frequenze di classe
+consentite.</p>
+<p><code>match</code> e <code>keys</code> hanno ruoli diversi. In
+particolare il matching sequenziale e’ implementato come preferenza con
+fallback; non equivale a imporre una chiave di strato aggiuntiva. Per
+vincoli inderogabili definire correttamente schema, strati ed edit e
+verificare gli esiti.</p>
+</div>
+<div id="controllare-luso-dei-donatori-e-le-forzature" class="section level2">
+<h2>Controllare l’uso dei donatori e le forzature</h2>
+<p><code>max_donations</code> limita gli eventi di donazione per
+donatore, mentre <code>reservoir_size</code> limita il serbatoio
+considerato. Una sequenza di imputazioni puo’ utilizzare piu’ donazioni
+per record. Le strutture <code>donor_ids</code>,
+<code>donor_usage</code> e <code>forced_variables</code> consentono di
+ricostruire gli eventi.</p>
+<p>I dati di frequenza per la forzatura classica derivano dai record
+originali; i donatori sono record coerenti. Questo segue la distinzione
+del manuale fra il serbatoio degli esatti e <code>FREQUEN.dat</code>
+ottenuto nel check (pp. 52-56). Le modifiche esplicite a supporti o pesi
+marginali possono rendere impossibile un’imputazione altrimenti
+logicamente ammissibile.</p>
+<p>Il percorso <code>*_classic</code> non aggiunge una forzatura
+uniforme sull’intero dominio quando il supporto scelto non permette
+l’imputazione. Un fallimento rimane esplicito. L’obiettivo di preservare
+le distribuzioni non significa identita’ esatta delle distribuzioni
+prima e dopo ogni correzione.</p>
+</div>
+<div id="riferimenti" class="section level2">
+<h2>Riferimenti</h2>
+<p>Istat (2004), <em>CONCORD V. 1.0</em>, par. 4.2.4.1-4.2.4.4,
+pp. 51-56. Consultare <code>help(&quot;scia_schema&quot;)</code>,
+<code>help(&quot;scia_localize_classic&quot;)</code> e
+<code>help(&quot;scia_impute_classic&quot;)</code> per i parametri
+implementati.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it">
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Pierpaolo Massoli" />
+
+
+<title>04 - Partizioni, derivazione simbolica e lettura dei certificati</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">04 - Partizioni, derivazione simbolica e
+lettura dei certificati</h1>
+<h4 class="author">Pierpaolo Massoli</h4>
+<h4 class="date">19 dicembre 2026</h4>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#unesigenza-gia-riconosciuta-nel-manuale" id="toc-unesigenza-gia-riconosciuta-nel-manuale">Un’esigenza gia’
+riconosciuta nel manuale</a></li>
+<li><a href="#variabili-proprie-e-separatori" id="toc-variabili-proprie-e-separatori">Variabili proprie e
+separatori</a></li>
+<li><a href="#preparare-senza-modificare-dati" id="toc-preparare-senza-modificare-dati">Preparare senza modificare
+dati</a></li>
+<li><a href="#le-due-modalita-di-derivazione" id="toc-le-due-modalita-di-derivazione">Le due modalita’ di
+derivazione</a></li>
+<li><a href="#correggere-e-leggere-i-risultati" id="toc-correggere-e-leggere-i-risultati">Correggere e leggere i
+risultati</a></li>
+<li><a href="#risorse-checkpoint-e-ripresa" id="toc-risorse-checkpoint-e-ripresa">Risorse, checkpoint e
+ripresa</a></li>
+<li><a href="#il-caso-fl525-documentato" id="toc-il-caso-fl525-documentato">Il caso FL525 documentato</a></li>
+<li><a href="#riferimenti" id="toc-riferimenti">Riferimenti</a></li>
+</ul>
+</div>
+
+<div id="unesigenza-gia-riconosciuta-nel-manuale" class="section level2">
+<h2>Un’esigenza gia’ riconosciuta nel manuale</h2>
+<p>Il manuale CONCORD (cap. 1, p. 17; cap. 4, p. 34) riconosce che la
+derivazione puo’ diventare onerosa e richiama la suddivisione degli
+edit. Il partizionamento non nasce con ReSCIA. Questa implementazione
+aggiunge una preparazione verificata dei blocchi, supporti simbolici fra
+i separatori, cache e diagnosi esplicite del completamento.</p>
+<p>Per default <code>scia_run_classic()</code> tenta la derivazione
+globale e ricorre alle partizioni se la derivazione rimane incompleta.
+<code>start=&quot;partition&quot;</code> sceglie esplicitamente le partizioni
+dall’inizio. Questa vignetta usa l’avvio diretto per rendere visibili i
+suoi meccanismi su un caso piccolo.</p>
+</div>
+<div id="variabili-proprie-e-separatori" class="section level2">
+<h2>Variabili proprie e separatori</h2>
+<p>Un blocco possiede campi che puo’ modificare e puo’ includere campi
+gia’ trattati, usati per collegarsi agli altri blocchi. Questi ultimi
+costituiscono il separatore in ingresso e vengono mantenuti ai valori
+gia’ accettati. Fissita’ assolute e strati sono mantenuti come parametri
+simbolici.</p>
+<p><code>target_size</code> limita le variabili <strong>proprie</strong>
+di un blocco; <code>max_bag_size</code> comprende anche quelle di
+collegamento. Il numero di blocchi e la loro dimensione totale sono
+risultati della pianificazione, non sinonimi di
+<code>target_size</code>.</p>
+</div>
+<div id="preparare-senza-modificare-dati" class="section level2">
+<h2>Preparare senza modificare dati</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>nomi <span class="ot">&lt;-</span> LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>schema <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(<span class="fu">setNames</span>(<span class="fu">rep</span>(<span class="fu">list</span>(<span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>)),<span class="dv">6</span><span class="dt">L</span>),nomi))</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>regole <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;A(1) B(1)&quot;</span>,<span class="st">&quot;B(1) C(1)&quot;</span>,<span class="st">&quot;C(1) D(1)&quot;</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>             <span class="st">&quot;D(1) E(1)&quot;</span>,<span class="st">&quot;E(1) F(1)&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>modello <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema,regole)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>controlli <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>  <span class="at">target_size=</span><span class="dv">2</span><span class="dt">L</span>,<span class="at">max_bag_size=</span><span class="dv">3</span><span class="dt">L</span>,<span class="at">single_only=</span><span class="cn">TRUE</span>,</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>  <span class="at">allow_reorder=</span><span class="cn">FALSE</span>,<span class="at">adaptive=</span><span class="cn">FALSE</span>,<span class="at">closure_scope=</span><span class="st">&quot;mutable&quot;</span>,</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>  <span class="at">derivation_time_limit=</span><span class="dv">20</span>,<span class="at">planning_time_limit=</span><span class="dv">120</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>preparazione <span class="ot">&lt;-</span> <span class="fu">scia_prepare_partitions</span>(modello,<span class="at">control=</span>controlli,</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>                                        <span class="at">workers=</span><span class="dv">1</span><span class="dt">L</span>,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="fu">stopifnot</span>(preparazione<span class="sc">$</span>status<span class="sc">==</span><span class="st">&quot;ready&quot;</span>,preparazione<span class="sc">$</span>separator_guards_complete)</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(preparazione<span class="sc">$</span>plan<span class="sc">$</span>table[,<span class="fu">c</span>(<span class="st">&quot;partition&quot;</span>,<span class="st">&quot;owned&quot;</span>,<span class="st">&quot;bag_size&quot;</span>)])</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">partition</th>
+<th align="right">owned</th>
+<th align="right">bag_size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">P01</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">P02</td>
+<td align="right">1</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">P03</td>
+<td align="right">1</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">P04</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+</tbody>
+</table>
+<p><code>scia_prepare_partitions()</code> riceve il modello, non i
+valori corretti dei record. Prima di accettare il piano completa tutte
+le derivazioni richieste e propaga a ritroso i vincoli sui separatori.
+Il messaggio da un suffisso descrive quali valori del separatore
+consentono un completamento logico in quel suffisso. Non trasporta un
+costo futuro minimo ne’ garantisce l’esistenza di donatori
+compatibili.</p>
+<p>Un punteggio strutturale ordina le proposte; il punteggio non
+certifica che la derivazione terminera’. I piloti e le verifiche di
+completezza decidono se un piano e’ accettabile entro le risorse
+disponibili.</p>
+</div>
+<div id="le-due-modalita-di-derivazione" class="section level2">
+<h2>Le due modalita’ di derivazione</h2>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Modalita’</th>
+<th>Variabili eliminate nella saturazione FH</th>
+<th>Certificato</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>full</code></td>
+<td>Tutte le variabili del blocco</td>
+<td>Chiusura completa del blocco</td>
+</tr>
+<tr class="even">
+<td><code>mutable</code></td>
+<td>Tutte quelle modificabili; condizioni sui fissi conservate</td>
+<td>Completezza sui modificabili sotto parametri simbolici</td>
+</tr>
+</tbody>
+</table>
+<p>In <code>mutable</code> il valore di un separatore non viene fissato
+ai dati osservati per generare il modello. Sono mantenute insieme le
+condizioni relative a tutti i suoi valori. Durante la correzione del
+singolo record il separatore assume il valore gia’ accettato nei blocchi
+precedenti.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="at">partizione=</span>preparazione<span class="sc">$</span>plan<span class="sc">$</span>table<span class="sc">$</span>partition,</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">chiusura_full=</span><span class="fu">vapply</span>(preparazione<span class="sc">$</span>models,<span class="cf">function</span>(x)<span class="fu">isTRUE</span>(x<span class="sc">$</span>complete),<span class="fu">logical</span>(<span class="dv">1</span>)),</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">completa_sui_modificabili=</span><span class="fu">vapply</span>(preparazione<span class="sc">$</span>models,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>                                  <span class="cf">function</span>(x)<span class="fu">isTRUE</span>(x<span class="sc">$</span>mutable_derivation_complete),<span class="fu">logical</span>(<span class="dv">1</span>))</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">partizione</th>
+<th align="left">chiusura_full</th>
+<th align="left">completa_sui_modificabili</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">P01</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">P02</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">P03</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">P04</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+</tbody>
+</table>
+<p>I modelli <code>mutable</code> mantengono <code>complete=FALSE</code>
+e una certificazione separata per i campi modificabili. L’equivalenza
+con la copertura della chiusura full vale sotto i medesimi parametri
+fissi. Non si dichiara di aver calcolato una chiusura completa anche
+rispetto all’eliminazione di quei parametri.</p>
+<p>Se si rende modificabile un campo prima fisso, il certificato
+precedente non basta: occorre una derivazione coerente con la nuova
+fissita’. Il greedy, che conta gli edit della matrice, puo’ seguire
+traiettorie diverse su matrici logicamente equivalenti; l’equivalenza
+del problema esatto non e’ una promessa di identita’ delle traiettorie
+greedy.</p>
+</div>
+<div id="correggere-e-leggere-i-risultati" class="section level2">
+<h2>Correggere e leggere i risultati</h2>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>dati <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">setNames</span>(<span class="fu">rep</span>(<span class="fu">list</span>(<span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>)),<span class="dv">6</span><span class="dt">L</span>),nomi))</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>risultato <span class="ot">&lt;-</span> <span class="fu">scia_run_classic</span>(modello,dati,<span class="at">start=</span><span class="st">&quot;partition&quot;</span>,<span class="at">workers=</span><span class="dv">1</span><span class="dt">L</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>                             <span class="at">partition_control=</span>controlli,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="fu">stopifnot</span>(risultato<span class="sc">$</span>after<span class="sc">$</span>n_invalid<span class="sc">==</span><span class="dv">0</span><span class="dt">L</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>          <span class="sc">!</span>risultato<span class="sc">$</span>derivation_complete,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>          risultato<span class="sc">$</span>all_partition_derivations_complete)</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">scia_report</span>(risultato)<span class="sc">$</span>summary</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt;   records valid_before valid_after unresolved changed_cells certified_records</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; 1       2            1           2          0             3                 1</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(risultato<span class="sc">$</span>diagnostics[,<span class="fu">c</span>(<span class="st">&quot;record&quot;</span>,<span class="st">&quot;status&quot;</span>,<span class="st">&quot;actual_changes&quot;</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>                                    <span class="st">&quot;local_cost_certified&quot;</span>,<span class="st">&quot;certified&quot;</span>)])</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="right">record</th>
+<th align="left">status</th>
+<th align="right">actual_changes</th>
+<th align="left">local_cost_certified</th>
+<th align="left">certified</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">feasible</td>
+<td align="right">3</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="left">optimal</td>
+<td align="right">0</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">any</span>(risultato<span class="sc">$</span>diagnostics<span class="sc">$</span>certified[<span class="sc">!</span>risultato<span class="sc">$</span>before<span class="sc">$</span>valid]))</span></code></pre></div>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Campo</th>
+<th>Interpretazione</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>after$valid</code></td>
+<td>Il record finale rispetta domini ed edit</td>
+</tr>
+<tr class="even">
+<td><code>all_partition_derivations_complete</code></td>
+<td>Completezza pertinente di tutti i blocchi</td>
+</tr>
+<tr class="odd">
+<td><code>all_full_partition_derivations_complete</code></td>
+<td>Chiusura full di tutti i blocchi</td>
+</tr>
+<tr class="even">
+<td><code>separator_guards_complete</code></td>
+<td>Supporti simbolici completati</td>
+</tr>
+<tr class="odd">
+<td><code>actual_changes</code></td>
+<td>Numero di celle realmente cambiate</td>
+</tr>
+<tr class="even">
+<td><code>local_cost_certified</code></td>
+<td>Costi locali certificati sotto le scelte precedenti</td>
+</tr>
+<tr class="odd">
+<td><code>certified</code></td>
+<td>Certificato globale secondo i controlli previsti</td>
+</tr>
+</tbody>
+</table>
+<p>Un record gia’ coerente ha costo globale ottimo zero. Per un record
+corretto in partizioni dipendenti, gli ottimi locali condizionati non
+certificano la somma come ottimo globale. Un prefisso che lascia un
+completamento logico puo’ comunque condizionare il costo delle
+correzioni successive.</p>
+<p>Per richiedere un audit globale separato:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>controlli<span class="sc">$</span>certify_global <span class="ot">&lt;-</span> <span class="cn">TRUE</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>audit <span class="ot">&lt;-</span> <span class="fu">scia_run_classic</span>(modello,dati,<span class="at">start=</span><span class="st">&quot;partition&quot;</span>,<span class="at">workers=</span><span class="dv">1</span><span class="dt">L</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>                          <span class="at">partition_control=</span>controlli,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>audit<span class="sc">$</span>diagnostics[,<span class="fu">c</span>(<span class="st">&quot;actual_cost&quot;</span>,<span class="st">&quot;global_optimal_cost&quot;</span>,<span class="st">&quot;certified&quot;</span>)]</span></code></pre></div>
+<p>L’audit non sostituisce la proposta gia’ ottenuta dalle partizioni.
+La certificazione dipende dall’esito dell’audit e dal confronto con il
+costo effettivo; puo’ rimanere indisponibile entro i limiti
+impostati.</p>
+</div>
+<div id="risorse-checkpoint-e-ripresa" class="section level2">
+<h2>Risorse, checkpoint e ripresa</h2>
+<p>I tempi sono espressi in <strong>secondi</strong>. Il budget globale,
+quello della preparazione e quello di una derivazione locale hanno scopi
+diversi.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>controlli<span class="sc">$</span>derivation_time_limit <span class="ot">&lt;-</span> <span class="dv">600</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>controlli<span class="sc">$</span>planning_time_limit <span class="ot">&lt;-</span> <span class="dv">1800</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>controlli<span class="sc">$</span>max_edits <span class="ot">&lt;-</span> <span class="dv">100000</span><span class="dt">L</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>controlli<span class="sc">$</span>max_created <span class="ot">&lt;-</span> <span class="dv">200000</span><span class="dt">L</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>controlli<span class="sc">$</span>cache_dir <span class="ot">&lt;-</span> <span class="st">&quot;D:/MIO_LAVORO/cache_ReSCIA&quot;</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>risultato <span class="ot">&lt;-</span> <span class="fu">scia_run_classic</span>(modello,dati,<span class="at">workers=</span><span class="dv">6</span><span class="dt">L</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  <span class="at">derivation_time_limit=</span><span class="dv">600</span>,<span class="at">partition_control=</span>controlli,</span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="at">checkpoint=</span><span class="st">&quot;D:/MIO_LAVORO/checkpoint_ReSCIA.rds&quot;</span>)</span></code></pre></div>
+<p>I limiti sono cooperativi. Un arresto per risorse non dimostra che
+gli edit siano contraddittori. Se la preparazione non e’ verificata, il
+percorso classico restituisce lo stato incompleto senza avviare la
+correzione. Le cache distinguono domini, fissita’, scope e vincoli
+ricevuti. Per il cambio da RSCIA a ReSCIA usare cache e checkpoint
+nuovi.</p>
+</div>
+<div id="il-caso-fl525-documentato" class="section level2">
+<h2>Il caso FL525 documentato</h2>
+<p>Il run Windows del 19 dicembre 2026, eseguito con <strong>RSCIA
+0.7.0</strong>, ha usato 75 variabili e 657 edit espliciti. Nove
+partizioni, con al massimo dieci variabili proprie e 34 totali, hanno
+corretto tutti i 13.774 record inizialmente incoerenti. Il dataset
+finale conta 30.000 record coerenti, 70.541 celle cambiate e zero
+irrisolti. I 16.226 gia’ validi restano invariati.</p>
+<p>Il controllo indipendente sui file esportati ha verificato tutti i
+domini e i 657 edit originali. La certificazione dei record corretti
+rimane locale condizionata; quelli gia’ validi sono ottimi globali a
+costo zero. Questi risultati sono storici e non sono una nuova
+esecuzione FL525 della versione di ReSCIA che contiene questa vignetta.
+Consultare <code>docs/VALIDATION.md</code> nel repository per
+provenienza e controlli del pacchetto.</p>
+</div>
+<div id="riferimenti" class="section level2">
+<h2>Riferimenti</h2>
+<p>Istat (2004), <em>CONCORD V. 1.0</em>, pp. 17, 34 e 49-60, appendice
+metodologica. Dettagli dei parametri:
+<code>help(&quot;scia_prepare_partitions&quot;)</code> e
+<code>help(&quot;scia_run_classic&quot;)</code>. La distinzione fra certificati
+locali e globali e’ parte esplicita dell’interpretazione dei risultati
+ReSCIA.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

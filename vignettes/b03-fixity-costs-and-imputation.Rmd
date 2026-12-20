@@ -1,0 +1,179 @@
+---
+title: "EN03 - Fixity, costs and imputation: user choices and ReSCIA extensions"
+author: "Pierpaolo Massoli"
+date: "19 December 2026"
+lang: en
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{EN03 - Fixity, costs and imputation: user choices and ReSCIA extensions}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(ReSCIA)
+knitr::opts_chunk$set(collapse=TRUE, comment="#>")
+```
+
+## Three different meanings to keep separate
+
+The CONCORD manual distinguishes variable fixity (section 4.2.4.1,
+pp. 51-52) from weights for imputation distributions (section 4.2.4.2,
+p. 53). ReSCIA also exposes positive change costs for exact covering.
+These controls act at different stages of the workflow.
+
+| Parameter | What it controls | Reference |
+| --- | --- | --- |
+| Schema `fixity` | Field priorities; 9 means immutable | `VARFIX.dat` |
+| `weights` | Change costs within the admissible fixity level | Exact localisation |
+| `keys` | Donor strata; key fields become immutable | Keys in `VARFIX.dat` |
+| `match` | Donor/recipient matching during selection | Matching metadata |
+| `marginal` | Fields imputed using marginal frequencies | Sequential imputation |
+| `marginal_weights`, `pesi_adjustments` | Support and masses for forcing | Distributions and `PESI.dat` |
+
+**Weights in `PESI.dat` are distinct from localisation costs `weights`.**
+The former alter the distribution of replacement values; the latter alter
+the cost of selecting fields to change.
+
+## An inexpensive change and a reliable variable
+
+Consider the incompatibility A=1 together with B=1. With equal fixity
+priorities, the lower-cost field is preferred.
+
+```{r costs}
+domains <- list(A=c("0","1"), B=c("0","1"))
+observed <- data.frame(A="1", B="1")
+schema <- scia_schema(domains)
+model <- scia_compile(schema,"A(1) B(1)")
+complete <- scia_derive_classic(model,verbose=FALSE)
+localization <- scia_localize_classic(complete,observed,
+                                      weights=c(A=10,B=1),verbose=FALSE)
+selected_fields <- function(x) paste(x$variables[x$details[[1L]]$selected],collapse=", ")
+stopifnot(selected_fields(localization)=="B")
+localization$diagnostics[,c("status","cost","fixity_level")]
+```
+
+Now assign B a higher fixity priority. The procedure first seeks a solution
+using fields with lower fixity, then minimises cost among the solutions
+allowed at that level.
+
+```{r priorities}
+priority_schema <- scia_schema(domains,fixity=c(A=0L,B=1L))
+priority_model <- scia_compile(priority_schema,"A(1) B(1)")
+priority_complete <- scia_derive_classic(priority_model,verbose=FALSE)
+protected <- scia_localize_classic(priority_complete,observed,
+                                   weights=c(A=10,B=1),verbose=FALSE)
+stopifnot(selected_fields(protected)=="A")
+knitr::kable(data.frame(
+  configuration=c("Change costs only", "Higher fixity for B"),
+  field=c(selected_fields(localization),selected_fields(protected)),
+  cost=c(localization$diagnostics$cost,protected$diagnostics$cost)
+))
+```
+
+The higher cost in the second row respects an explicit user priority.
+The certificate concerns that specified problem, rather than a different
+problem without the priority. Define fixity and strata **before** derivation;
+changing the mutable fields requires preparation consistent with the new
+metadata.
+
+Fixity 9 forbids any change to a field. If an immutable field is outside
+its domain, a correction retaining its value cannot resolve that error.
+Inspect the record status and the diagnostic reason.
+
+## Exact covering and historical greedy selection
+
+ReSCIA defaults to `exact_cover` and retains `legacy_greedy` for comparisons
+with INSMIN/RANDU. Greedy selection uses local coverage counts in the edit
+matrix and generally provides no minimum-cost certificate. This example
+uses six synthetic edits on nine binary variables.
+
+```{r exact-and-greedy}
+field_names <- c("A","B","C","D","E","U1","U2","U3","U4")
+test_schema <- scia_schema(setNames(rep(list(c("0","1")),length(field_names)),field_names))
+test_rules <- c(
+  "A(1) B(1) U1(1)", "A(1) B(1) U2(1)",
+  "A(1) C(1) U3(1)", "A(1) C(1) U4(1)",
+  "B(1) D(1)", "C(1) E(1)"
+)
+test_model <- scia_compile(test_schema,test_rules)
+test_complete <- scia_derive_classic(test_model,verbose=FALSE)
+test_record <- as.data.frame(setNames(rep(list("1"),length(field_names)),field_names))
+exact <- scia_localize_classic(test_complete,test_record,
+                              algorithm="exact_cover",verbose=FALSE)
+greedy <- scia_localize_classic(test_complete,test_record,
+                               algorithm="legacy_greedy",verbose=FALSE)
+knitr::kable(data.frame(
+  algorithm=c("exact_cover","legacy_greedy"),
+  fields=c(selected_fields(exact),selected_fields(greedy)),
+  cost=c(exact$diagnostics$cost,greedy$diagnostics$cost),
+  status=c(exact$diagnostics$status,greedy$diagnostics$status)
+))
+stopifnot(exact$diagnostics$cost==2,greedy$diagnostics$cost==3)
+```
+
+Changing B and C covers every edit. Greedy selection first chooses A, which
+appears in four edits, and then needs two additional fields. This is a
+demonstration, not an estimate of average performance on real surveys.
+The package also contains 400 synthetic fixtures comparing historical
+routines under identical coverage matrices.
+
+## Donors, strata and the imputation sequence
+
+Covering identifies fields to correct, rather than their replacement values.
+The classical procedure attempts restricted, enlarged and sequential
+imputation (manual, pp. 54-56). Restricted imputation uses class matching on
+unchanged fields; enlarged imputation uses the compatibility region;
+sequential imputation chooses admissible classes one field at a time.
+
+```{r strata}
+stratum_schema <- scia_schema(
+  list(GROUP=c("1","2"),A=c("0","1"),B=c("0","1")),
+  keys="GROUP"
+)
+stratum_model <- scia_compile(stratum_schema,"A(1) B(1)")
+stratum_data <- data.frame(GROUP=c("1","1","2","2"),
+                           A=c("1","0","1","0"),B=c("1","1","1","0"))
+corrected <- scia_run_classic(stratum_model,stratum_data,
+                              weights=c(A=1,B=10),workers=1L,verbose=FALSE)
+stopifnot(corrected$after$n_invalid==0L,
+          identical(corrected$data$GROUP,stratum_data$GROUP))
+corrected$diagnostics[,c("record","imputation","forced","actual_changes")]
+```
+
+Keys restrict the donor pool to the recipient's stratum and are immutable.
+Logical completion does not imply the availability of a suitable donor.
+During sequential imputation, a uniquely admissible value can be assigned
+directly. Otherwise, the procedure attempts donation and then forcing
+according to the allowed class frequencies.
+
+`match` and `keys` serve different purposes. Sequential matching is
+implemented as a preference with fallback; it does not impose an additional
+hard stratum restriction. Express mandatory constraints through the
+appropriate schema, strata and edits, then inspect the outcomes.
+
+## Donor usage and forcing diagnostics
+
+`max_donations` limits donation events per donor, while `reservoir_size`
+limits the donor pool considered. Sequential imputation may use several
+donations for one record. `donor_ids`, `donor_usage` and `forced_variables`
+allow these events to be inspected.
+
+Class frequencies for classical forcing come from the original records;
+donors are consistent records. This follows the manual's distinction
+between the valid-record donor pool and `FREQUEN.dat` produced during
+checking (pp. 52-56). Explicit changes to marginal supports or weights can
+prevent an otherwise logically admissible imputation.
+
+The `*_classic` workflow does not add a uniform draw over the whole domain
+when the chosen support cannot provide an admissible imputation. Failure
+remains explicit. Preserving distributions is an objective, rather than a
+claim of exact equality between distributions before and after correction.
+
+## References
+
+Istat (2004), *CONCORD V. 1.0*, sections 4.2.4.1-4.2.4.4, pp. 51-56.
+See `help("scia_schema")`, `help("scia_localize_classic")` and
+`help("scia_impute_classic")` for implemented parameters.

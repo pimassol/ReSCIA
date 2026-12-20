@@ -1,0 +1,34 @@
+Package: ReSCIA
+Type: Package
+Title: An R-Based Evolution of SCIA for Statistical Data Editing and Imputation
+Version: 0.7.3
+Authors@R: person("Pierpaolo", "Massoli", role = c("aut", "cre"),
+    email = "pimassol@istat.it")
+Description: A categorical SCIA implementation with a classical Fellegi-Holt
+    workflow: unconditional complete implicit-edit generation, variable covering,
+    and restricted, enlarged and sequential donor imputation. Localisation can
+    use the original INSMIN greedy rule and RANDU arithmetic or exact compiled
+    weighted set covering. A reference derivator and an optimised derivator
+    implement the same domain elimination. Optional questionnaire partitions
+    adapt their boundaries using structural scores and derivation pilots.
+    Exact symbolic derivation can saturate all mutable fields while retaining
+    every fixed-parameter value. Full closure over fixed parameters remains
+    selectable. Verified local Fellegi-Holt sets and exact backward separator
+    support are required before editing starts. An agenda and resumable pivots
+    avoid redundant generation. Checkpoints reuse identical local derivations.
+    Structural scores do not guarantee tractability or global optimality.
+    Earlier direct-completion APIs remain available for separate diagnostics.
+    Legacy fixed-width inputs are supported. Compatibility with every historical
+    executable is not implied by the version number.
+License: GPL (>= 3)
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: stats, utils, parallel, foreach, doParallel, tools
+Suggests: highs, lpSolve, Matrix, knitr, rmarkdown
+VignetteBuilder: knitr
+NeedsCompilation: yes
+SystemRequirements: C++17
+Author: Pierpaolo Massoli [aut, cre]
+Maintainer: Pierpaolo Massoli <pimassol@istat.it>
+URL: https://github.com/pimassol/ReSCIA
+BugReports: https://github.com/pimassol/ReSCIA/issues

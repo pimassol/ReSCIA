@@ -1,0 +1,165 @@
+---
+title: "02 - Primi passi: un questionario con filtro e i file SCIA"
+author: "Pierpaolo Massoli"
+date: "19 dicembre 2026"
+lang: it
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{02 - Primi passi: un questionario con filtro e i file SCIA}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(ReSCIA)
+knitr::opts_chunk$set(collapse=TRUE, comment="#>")
+```
+
+## Un piccolo questionario leggibile
+
+Un filtro stabilisce se una domanda deve essere compilata:
+
+- FILTRO=1: RISP e' dovuta, con codice 1 oppure 2;
+- FILTRO=2: la domanda e' saltata, quindi RISP deve essere blank.
+
+Il filtro e' considerato affidabile e mantenuto fisso. Questo e' un esempio
+didattico con sei record sintetici, non il caso FL525. Richiama le regole di
+compilazione e le liste descritte nel manuale CONCORD, par. 4.1.1-4.1.3,
+pp. 35-43.
+
+## Definire il modello
+
+```{r modello}
+schema <- scia_schema(
+  domains=list(FILTRO=c("1","2"), RISP=c("1","2","")),
+  position=c(FILTRO=1L, RISP=2L),
+  width=c(FILTRO=1L, RISP=1L),
+  fixity=c(FILTRO=9L)
+)
+regole <- c("FILTRO(1) RISP()", "FILTRO(2) RISP<)")
+modello <- scia_compile(schema, regole)
+dati <- data.frame(
+  FILTRO=c("1","1","2","2","1","2"),
+  RISP=c("1","","","2","2",""),
+  stringsAsFactors=FALSE
+)
+```
+
+Le due regole esprimono le combinazioni proibite: domanda dovuta senza risposta,
+oppure domanda saltata con una risposta. Il blank appartiene al dominio perche'
+e' legittimo nei salti; gli edit ne regolano l'ammissibilita' contestuale.
+In ReSCIA i codici sono normalizzati come stringhe. Un `NA` e' normalizzato
+a blank: il suo trattamento dipende quindi da dominio ed edit.
+
+Le posizioni e larghezze sono necessarie per l'importazione/esportazione
+a larghezza fissa. Un modello costruito soltanto per data frame R puo'
+ometterle. Il codice di fissita' 9 rende FILTRO immutabile.
+
+## Controllare prima della correzione
+
+```{r controllo}
+prima <- scia_check(modello, dati)
+knitr::kable(data.frame(record=seq_len(nrow(dati)), dati, valido=prima$valid))
+stopifnot(prima$n_valid==4L, prima$n_invalid==2L)
+```
+
+Le righe 2 e 4 sono incoerenti. Il controllo segnala le violazioni, ma
+non modifica il data frame. Conservare sempre l'input per confrontarlo
+con il risultato.
+
+## Eseguire il percorso classico
+
+```{r correzione}
+risultato <- scia_run_classic(
+  modello, dati, algorithm="exact_cover", workers=1L, verbose=FALSE
+)
+scia_report(risultato)$summary
+knitr::kable(data.frame(
+  record=seq_len(nrow(dati)), FILTRO=dati$FILTRO,
+  risposta_prima=dati$RISP, risposta_dopo=risultato$data$RISP,
+  valido_dopo=risultato$after$valid
+))
+stopifnot(risultato$after$n_invalid==0L,
+          identical(risultato$data$FILTRO,dati$FILTRO),
+          scia_report(risultato)$summary$changed_cells==2L)
+```
+
+La funzione completa la derivazione richiesta, localizza i campi e applica
+l'imputazione SCIA. Il filtro rimane invariato; cambia soltanto la risposta
+nei due record incoerenti. I record inizialmente coerenti rimangono invariati.
+Qui la derivazione globale termina; il caso e' diverso da una correzione
+condizionata in partizioni dipendenti.
+
+```{r diagnostica}
+risultato$diagnostics[,c("record","status","n_changed","actual_changes",
+                       "actual_cost","certified","imputation")]
+```
+
+`status` descrive l'esito della localizzazione. `actual_changes` e
+`actual_cost` descrivono le modifiche effettive dopo l'imputazione.
+`certified` richiede il soddisfacimento delle condizioni di certificazione,
+non soltanto una correzione coerente. `imputation` distingue le modalita'
+ristretta, allargata, sequenziale e gli altri esiti previsti.
+
+## Creare e rileggere i file SCIA
+
+La stessa descrizione si puo' esprimere nei file del progetto storico.
+L'esempio seguente scrive in una cartella temporanea: i dati dell'utente
+non sono utilizzati.
+
+```{r file-legacy}
+cartella_input <- tempfile("rescia_input_")
+scia_write_project(modello, cartella_input, data=dati)
+sort(basename(list.files(cartella_input)))
+progetto <- scia_read_project(cartella_input)
+stopifnot(identical(scia_check(progetto$model,progetto$data)$valid,prima$valid))
+
+cartella_output <- tempfile("rescia_output_")
+scia_write_project(modello, cartella_output, data=dati, result=risultato)
+sort(basename(list.files(cartella_output)))
+```
+
+| File | Funzione |
+| --- | --- |
+| `VARDOM.dat` | Nomi, posizioni, lunghezze e domini |
+| `REGOLE.dat` | Edit espliciti |
+| `DATI.dat` | Dati originali |
+| `STRUTT.dat`, `LISTE.dat` | Liste, se utilizzate |
+| `VARFIX.dat` | Fissita', chiavi e matching |
+| `PARM.dat`, `PESI.dat` | Parametri e aggiustamenti, se presenti |
+| `ESATTI.dat`, `ERRATI.dat` | Classificazione iniziale |
+| `CORRETTI.dat`, `INCORRETTI.dat` | Esiti sui record inizialmente errati |
+| `DATI_CORRETTI.dat` | Dataset finale completo |
+| `ReSCIA_DIAGNOSTICS.csv` | Diagnostica per record |
+
+ReSCIA produce anche oggetti RDS e una tabella delle modifiche per variabile.
+I file interni binari di tutti gli eseguibili storici CONCORD non sono un
+formato di interoperabilita' promesso da questa implementazione.
+
+## Applicazione ai propri dati
+
+Per utilizzare una directory esistente, sostituire i percorsi nell'esempio:
+
+```{r propri-dati, eval=FALSE, purl=FALSE}
+progetto <- scia_read_project("D:/MIO_PROGETTO_SCIA")
+risultato <- scia_run_classic(progetto, workers=6L,
+                             derivation_time_limit=600)
+scia_report(risultato)$summary
+scia_write_project(progetto$model, "D:/MIO_OUTPUT_RESCIA",
+                   data=progetto$data, result=risultato)
+```
+
+Verificare che dati, domini e regole descrivano lo stesso questionario.
+Un numero di righe plausibile o un tracciato leggibile non garantiscono
+che i file appartengano alla stessa versione. Il controllo finale comprende
+domini ed edit; per i limiti e i certificati nelle partizioni leggere la
+quarta vignetta.
+
+## Riferimenti
+
+Istat (2004), *CONCORD V. 1.0*, par. 4.1.1-4.1.3 (pp. 35-43),
+4.2.2-4.2.4 (pp. 46-56). Le funzioni utilizzate sono documentate in
+`help("scia_read_project")`, `help("scia_run_classic")` e
+`help("scia_report")`.

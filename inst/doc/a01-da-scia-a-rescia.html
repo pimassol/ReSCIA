@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it">
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Pierpaolo Massoli" />
+
+
+<title>01 - Da CONCORD-SCIA a ReSCIA: metodo, continuita e novita</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">01 - Da CONCORD-SCIA a ReSCIA: metodo,
+continuita e novita</h1>
+<h4 class="author">Pierpaolo Massoli</h4>
+<h4 class="date">19 dicembre 2026</h4>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#obiettivo-e-riferimenti" id="toc-obiettivo-e-riferimenti">Obiettivo e riferimenti</a></li>
+<li><a href="#controllare-localizzare-e-imputare-sono-fasi-diverse" id="toc-controllare-localizzare-e-imputare-sono-fasi-diverse">Controllare,
+localizzare e imputare sono fasi diverse</a></li>
+<li><a href="#domini-incompatibilita-e-blank" id="toc-domini-incompatibilita-e-blank">Domini, incompatibilita’ e
+blank</a></li>
+<li><a href="#perche-derivare-prima-di-localizzare" id="toc-perche-derivare-prima-di-localizzare">Perche’ derivare prima di
+localizzare</a></li>
+<li><a href="#novita-specifiche-del-progetto-rescia" id="toc-novita-specifiche-del-progetto-rescia">Novita’ specifiche del
+progetto ReSCIA</a></li>
+<li><a href="#riferimenti" id="toc-riferimenti">Riferimenti</a></li>
+</ul>
+</div>
+
+<div id="obiettivo-e-riferimenti" class="section level2">
+<h2>Obiettivo e riferimenti</h2>
+<p>Questa guida presenta ReSCIA a chi conosce CONCORD-SCIA e a chi
+incontra per la prima volta l’editing statistico. Il riferimento storico
+e’ il manuale Istat <strong>CONCORD V. 1.0: Controllo e correzione dei
+dati. Manuale utente e aspetti metodologici</strong>, marzo 2004, a cura
+di Ercole Riccini Margarucci, con la collaborazione di Giulio
+Barcaroli.</p>
+<p>I rinvii indicano le pagine stampate del manuale. Le spiegazioni sono
+una rielaborazione per questa implementazione; schermate e testo del
+manuale non sono riprodotti nel pacchetto.</p>
+<p>CONCORD integra SCIA, GRANADA e RIDA (presentazione, pp. 6-7). ReSCIA
+sviluppa il percorso categorico Fellegi-Holt e l’imputazione SCIA; non
+implementa l’intera interfaccia grafica o tutti i moduli CONCORD. Il
+nome unisce <em>R evolved</em> e SCIA. Autore di ReSCIA:
+<strong>Pierpaolo Massoli</strong>.</p>
+</div>
+<div id="controllare-localizzare-e-imputare-sono-fasi-diverse" class="section level2">
+<h2>Controllare, localizzare e imputare sono fasi diverse</h2>
+<p>Un controllo stabilisce che un record e’ incoerente con un insieme di
+regole. La violazione non identifica automaticamente quale risposta sia
+falsa. Se eta’ e stato civile sono incompatibili, possono essere errati
+l’uno, l’altro o entrambi. La localizzazione sceglie i campi da
+modificare; l’imputazione assegna loro nuovi valori ammissibili.</p>
+<p>Il minimo cambiamento e’ un criterio operativo sotto un modello di
+regole, fissita’ e costi. Una soluzione coerente e ottima rispetto a
+quel criterio non identifica necessariamente il valore vero della
+risposta. Il manuale distingue questi problemi nel capitolo 1,
+pp. 14-18.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fase del manuale</th>
+<th>In ReSCIA</th>
+<th>Risultato</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Variabili e domini, par. 4.1.1</td>
+<td><code>scia_schema()</code></td>
+<td>Domini e metadati</td>
+</tr>
+<tr class="even">
+<td>Liste e incompatibilita’, par. 4.1.2-4.1.3</td>
+<td><code>scia_compile()</code>, importatori SCIA</td>
+<td>Modello di regole</td>
+</tr>
+<tr class="odd">
+<td>Controllo regole, par. 4.2.1</td>
+<td>Compilazione e semplificazione</td>
+<td>Errori sintattici e ridondanze gestite</td>
+</tr>
+<tr class="even">
+<td>Check dati, par. 4.2.2</td>
+<td><code>scia_check()</code></td>
+<td>Validita’ e violazioni</td>
+</tr>
+<tr class="odd">
+<td>Derivazione, par. 4.2.3</td>
+<td><code>scia_derive_classic()</code></td>
+<td>Chiusura pertinente o stato incompleto</td>
+</tr>
+<tr class="even">
+<td>Localizzazione</td>
+<td><code>scia_localize_classic()</code></td>
+<td>Campi selezionati, costo e stato</td>
+</tr>
+<tr class="odd">
+<td>Imputazione, par. 4.2.4</td>
+<td><code>scia_impute_classic()</code></td>
+<td>Correzioni e diagnostica</td>
+</tr>
+<tr class="even">
+<td>Intero percorso classico</td>
+<td><code>scia_run_classic()</code></td>
+<td>Risultato verificato</td>
+</tr>
+</tbody>
+</table>
+<p>La compilazione controlla sintassi e codici e puo’ semplificare le
+regole. La verifica della consistenza logica complessiva non si
+esaurisce nella sola sintassi: derivazione e controlli dei metadati
+possono far emergere contraddizioni ulteriori.</p>
+</div>
+<div id="domini-incompatibilita-e-blank" class="section level2">
+<h2>Domini, incompatibilita’ e blank</h2>
+<p>Il dominio elenca i codici ammissibili di un campo. Un edit di
+incompatibilita’ descrive una combinazione <strong>vietata</strong>:
+tutte le sue condizioni devono essere vere perche’ quel record lo violi.
+Le condizioni nello stesso edit sono in AND.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>schema <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(<span class="fu">list</span>(<span class="at">A=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>), <span class="at">B=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>), <span class="at">C=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>)))</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>modello <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema, <span class="fu">c</span>(<span class="st">&quot;A(1) B(1)&quot;</span>, <span class="st">&quot;A(0) C(1)&quot;</span>))</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>dati <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">A=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>), <span class="at">B=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>,<span class="st">&quot;0&quot;</span>), <span class="at">C=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>))</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="fu">scia_check</span>(modello, dati)<span class="sc">$</span>valid</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co">#&gt; [1] FALSE  TRUE  TRUE</span></span></code></pre></div>
+<p><code>A(1) B(1)</code> vieta A=1 insieme a B=1. Non e’ un comando che
+assegna un valore. Per un campo che ammette il blank, il codice R e’
+<code>&quot;&quot;</code>; nella sintassi delle regole <code>X()</code> seleziona
+il blank e <code>X&lt;)</code> il suo complemento nel dominio. Un blank
+ammesso nel dominio puo’ comunque essere vietato da un edit quando la
+domanda e’ dovuta. La seconda vignetta mostra questa distinzione.</p>
+<p>Le liste OR e AND abbreviano la scrittura degli edit, come nel par.
+4.1.2 del manuale. Una lista OR espande la regola sui singoli membri;
+una lista AND riunisce le condizioni dei membri nello stesso edit. Gli
+importatori leggono <code>STRUTT.dat</code> e <code>LISTE.dat</code>
+secondo questa convenzione.</p>
+</div>
+<div id="perche-derivare-prima-di-localizzare" class="section level2">
+<h2>Perche’ derivare prima di localizzare</h2>
+<p>Nel record A=1, B=1, C=1, il primo edit e’ violato e il secondo no.
+Cambiare soltanto A per far passare il primo attiva il secondo. Le due
+regole implicano che B=1 e C=1 non possono coesistere per alcun valore
+di A. La derivazione esplicita questa incompatibilita’.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>completo <span class="ot">&lt;-</span> <span class="fu">scia_derive_classic</span>(modello, <span class="at">workers=</span><span class="dv">1</span><span class="dt">L</span>, <span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">stopifnot</span>(completo<span class="sc">$</span>complete)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>completo<span class="sc">$</span>edits</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; [[1]]</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt; [[1]]$A</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot;</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; [[1]]$B</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot;</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; [[2]]</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; [[2]]$A</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; [1] &quot;0&quot;</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; [[2]]$C</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot;</span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co">#&gt; [[3]]</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="co">#&gt; [[3]]$B</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot;</span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co">#&gt; [[3]]$C</span></span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot;</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">scia_check</span>(modello, dati)<span class="sc">$</span>valid,</span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a>                    <span class="fu">scia_check</span>(completo, dati)<span class="sc">$</span>valid))</span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a>localizzazione <span class="ot">&lt;-</span> <span class="fu">scia_localize_classic</span>(completo, dati,</span>
+<span id="cb2-29"><a href="#cb2-29" tabindex="-1"></a>                                       <span class="at">algorithm=</span><span class="st">&quot;exact_cover&quot;</span>, <span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="cb2-30"><a href="#cb2-30" tabindex="-1"></a>localizzazione<span class="sc">$</span>diagnostics[,<span class="fu">c</span>(<span class="st">&quot;record&quot;</span>,<span class="st">&quot;status&quot;</span>,<span class="st">&quot;cost&quot;</span>,<span class="st">&quot;n_changed&quot;</span>)]</span>
+<span id="cb2-31"><a href="#cb2-31" tabindex="-1"></a><span class="co">#&gt;   record  status cost n_changed</span></span>
+<span id="cb2-32"><a href="#cb2-32" tabindex="-1"></a><span class="co">#&gt; 1      1 optimal    1         1</span></span>
+<span id="cb2-33"><a href="#cb2-33" tabindex="-1"></a><span class="co">#&gt; 2      2 optimal    0         0</span></span>
+<span id="cb2-34"><a href="#cb2-34" tabindex="-1"></a><span class="co">#&gt; 3      3 optimal    0         0</span></span></code></pre></div>
+<p>La derivazione conserva il significato logico del sistema, ma rende
+espliciti i vincoli necessari alla copertura classica degli edit
+violati. La famiglia di funzioni <code>*_classic</code> richiede la
+completezza pertinente prima di correggere. Il manuale tratta questa
+sequenza ai par. 4.2.3-4.2.4, pp. 49-55.</p>
+</div>
+<div id="novita-specifiche-del-progetto-rescia" class="section level2">
+<h2>Novita’ specifiche del progetto ReSCIA</h2>
+<p>Questa tabella distingue le estensioni dell’implementazione dalle
+componenti gia’ presenti nel metodo storico. Non rivendica come nuovi in
+letteratura concetti gia’ noti, come la copertura esatta o il
+partizionamento.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Componente</th>
+<th>Continuita’ con SCIA</th>
+<th>Evoluzione in ReSCIA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Metodo</td>
+<td>Derivazione, localizzazione, imputazione</td>
+<td>API R riproducibili e motore C++17</td>
+</tr>
+<tr class="even">
+<td>Localizzazione</td>
+<td>Opzione INSMIN/RANDU <code>legacy_greedy</code></td>
+<td><code>exact_cover</code> come default; costi positivi e stati
+espliciti</td>
+</tr>
+<tr class="odd">
+<td>Memoria</td>
+<td>Insiemi di edit e classi di dominio</td>
+<td>Strutture dinamiche e budget configurabili</td>
+</tr>
+<tr class="even">
+<td>Derivazione</td>
+<td>Eliminazione FH</td>
+<td>Agenda, ripresa e derivatore di riferimento</td>
+</tr>
+<tr class="odd">
+<td>Grandi modelli</td>
+<td>Partizioni gia’ richiamate nel manuale, p. 34</td>
+<td>Pianificazione, verifiche e supporti simbolici fra blocchi</td>
+</tr>
+<tr class="even">
+<td>Campi fissi</td>
+<td>Fissita’ e chiavi</td>
+<td>Derivazione <code>mutable</code> con parametri fissi simbolici</td>
+</tr>
+<tr class="odd">
+<td>Esecuzione</td>
+<td>Controlli e statistiche</td>
+<td>Parallelismo sui record, checkpoint e cache</td>
+</tr>
+<tr class="even">
+<td>Risultati</td>
+<td>Coerenza finale</td>
+<td>Distinzione fra validita’, costo locale e certificato globale</td>
+</tr>
+<tr class="odd">
+<td>Verifica</td>
+<td>Confronto con il comportamento storico</td>
+<td>Fixture sintetiche, oracoli esaustivi e regressioni</td>
+</tr>
+</tbody>
+</table>
+<p>Il manuale documenta limiti di capacita’ e arresti delle matrici
+(pp. 59-60). ReSCIA espone limiti di risorse modificabili: questo evita
+alcune capacita’ fisse dell’implementazione storica, ma non garantisce
+che una chiusura grande termini entro un tempo o una memoria
+prefissati.</p>
+<p>La quarta vignetta chiarisce la modalita’ <code>mutable</code> e il
+significato dei certificati quando le partizioni dipendono fra loro. La
+terza distingue i costi di localizzazione dai pesi delle distribuzioni
+di imputazione.</p>
+</div>
+<div id="riferimenti" class="section level2">
+<h2>Riferimenti</h2>
+<ul>
+<li>Istat (2004), <em>CONCORD V. 1.0. Controllo e correzione dei dati.
+Manuale utente e aspetti metodologici</em>, capp. 1 e 4, appendice
+pp. 135-145.</li>
+<li>Fellegi, I. P. e Holt, D. (1976), <em>A systematic approach to
+automatic edit and imputation</em>, JASA 71(353), 17-35.</li>
+<li>La documentazione del pacchetto:
+<code>help(&quot;scia_run_classic&quot;)</code> e
+<code>citation(&quot;ReSCIA&quot;)</code>.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+ReSCIA is authored and maintained by Pierpaolo Massoli.
+Copyright (C) 2026 Pierpaolo Massoli.
+Distributed under the GNU General Public License, version 3 or later.
+
+ReSCIA 0.7.1 continues the RSCIA 0.7.0 project under a new package name.
+Its methodological origin is the SCIA system developed at Istat and the
+Fellegi-Holt statistical data editing framework. SCIA means Sistema per il
+Controllo e l'Imputazione Automatici.
+
+The user-supplied original INSMIN and RANDU routines informed the compatible
+C++ selection implementation and were compiled separately for differential
+tests. The distributed fixture contains synthetic test matrices and outputs.
+Original private Fortran sources and survey microdata are not redistributed.
+Other code is implemented anew; scope and validation limits are documented.
+No Istat endorsement or blanket equivalence certification is implied.

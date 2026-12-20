@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+
+<html lang="it" xml:lang="it">
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Pierpaolo Massoli" />
+
+
+<title>02 - Primi passi: un questionario con filtro e i file SCIA</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">02 - Primi passi: un questionario con
+filtro e i file SCIA</h1>
+<h4 class="author">Pierpaolo Massoli</h4>
+<h4 class="date">19 dicembre 2026</h4>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#un-piccolo-questionario-leggibile" id="toc-un-piccolo-questionario-leggibile">Un piccolo questionario
+leggibile</a></li>
+<li><a href="#definire-il-modello" id="toc-definire-il-modello">Definire
+il modello</a></li>
+<li><a href="#controllare-prima-della-correzione" id="toc-controllare-prima-della-correzione">Controllare prima della
+correzione</a></li>
+<li><a href="#eseguire-il-percorso-classico" id="toc-eseguire-il-percorso-classico">Eseguire il percorso
+classico</a></li>
+<li><a href="#creare-e-rileggere-i-file-scia" id="toc-creare-e-rileggere-i-file-scia">Creare e rileggere i file
+SCIA</a></li>
+<li><a href="#applicazione-ai-propri-dati" id="toc-applicazione-ai-propri-dati">Applicazione ai propri
+dati</a></li>
+<li><a href="#riferimenti" id="toc-riferimenti">Riferimenti</a></li>
+</ul>
+</div>
+
+<div id="un-piccolo-questionario-leggibile" class="section level2">
+<h2>Un piccolo questionario leggibile</h2>
+<p>Un filtro stabilisce se una domanda deve essere compilata:</p>
+<ul>
+<li>FILTRO=1: RISP e’ dovuta, con codice 1 oppure 2;</li>
+<li>FILTRO=2: la domanda e’ saltata, quindi RISP deve essere blank.</li>
+</ul>
+<p>Il filtro e’ considerato affidabile e mantenuto fisso. Questo e’ un
+esempio didattico con sei record sintetici, non il caso FL525. Richiama
+le regole di compilazione e le liste descritte nel manuale CONCORD, par.
+4.1.1-4.1.3, pp. 35-43.</p>
+</div>
+<div id="definire-il-modello" class="section level2">
+<h2>Definire il modello</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>schema <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  <span class="at">domains=</span><span class="fu">list</span>(<span class="at">FILTRO=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;2&quot;</span>), <span class="at">RISP=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;2&quot;</span>,<span class="st">&quot;&quot;</span>)),</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="at">position=</span><span class="fu">c</span>(<span class="at">FILTRO=</span><span class="dv">1</span><span class="dt">L</span>, <span class="at">RISP=</span><span class="dv">2</span><span class="dt">L</span>),</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="at">width=</span><span class="fu">c</span>(<span class="at">FILTRO=</span><span class="dv">1</span><span class="dt">L</span>, <span class="at">RISP=</span><span class="dv">1</span><span class="dt">L</span>),</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  <span class="at">fixity=</span><span class="fu">c</span>(<span class="at">FILTRO=</span><span class="dv">9</span><span class="dt">L</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>)</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>regole <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;FILTRO(1) RISP()&quot;</span>, <span class="st">&quot;FILTRO(2) RISP&lt;)&quot;</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>modello <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema, regole)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>dati <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>  <span class="at">FILTRO=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;1&quot;</span>,<span class="st">&quot;2&quot;</span>,<span class="st">&quot;2&quot;</span>,<span class="st">&quot;1&quot;</span>,<span class="st">&quot;2&quot;</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  <span class="at">RISP=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;&quot;</span>,<span class="st">&quot;&quot;</span>,<span class="st">&quot;2&quot;</span>,<span class="st">&quot;2&quot;</span>,<span class="st">&quot;&quot;</span>),</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  <span class="at">stringsAsFactors=</span><span class="cn">FALSE</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>)</span></code></pre></div>
+<p>Le due regole esprimono le combinazioni proibite: domanda dovuta
+senza risposta, oppure domanda saltata con una risposta. Il blank
+appartiene al dominio perche’ e’ legittimo nei salti; gli edit ne
+regolano l’ammissibilita’ contestuale. In ReSCIA i codici sono
+normalizzati come stringhe. Un <code>NA</code> e’ normalizzato a blank:
+il suo trattamento dipende quindi da dominio ed edit.</p>
+<p>Le posizioni e larghezze sono necessarie per
+l’importazione/esportazione a larghezza fissa. Un modello costruito
+soltanto per data frame R puo’ ometterle. Il codice di fissita’ 9 rende
+FILTRO immutabile.</p>
+</div>
+<div id="controllare-prima-della-correzione" class="section level2">
+<h2>Controllare prima della correzione</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>prima <span class="ot">&lt;-</span> <span class="fu">scia_check</span>(modello, dati)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">record=</span><span class="fu">seq_len</span>(<span class="fu">nrow</span>(dati)), dati, <span class="at">valido=</span>prima<span class="sc">$</span>valid))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="right">record</th>
+<th align="left">FILTRO</th>
+<th align="left">RISP</th>
+<th align="left">valido</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">1</td>
+<td align="left">1</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="left">1</td>
+<td align="left"></td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="left">2</td>
+<td align="left"></td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="left">2</td>
+<td align="left">2</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="left">1</td>
+<td align="left">2</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="right">6</td>
+<td align="left">2</td>
+<td align="left"></td>
+<td align="left">TRUE</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">stopifnot</span>(prima<span class="sc">$</span>n_valid<span class="sc">==</span><span class="dv">4</span><span class="dt">L</span>, prima<span class="sc">$</span>n_invalid<span class="sc">==</span><span class="dv">2</span><span class="dt">L</span>)</span></code></pre></div>
+<p>Le righe 2 e 4 sono incoerenti. Il controllo segnala le violazioni,
+ma non modifica il data frame. Conservare sempre l’input per
+confrontarlo con il risultato.</p>
+</div>
+<div id="eseguire-il-percorso-classico" class="section level2">
+<h2>Eseguire il percorso classico</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>risultato <span class="ot">&lt;-</span> <span class="fu">scia_run_classic</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  modello, dati, <span class="at">algorithm=</span><span class="st">&quot;exact_cover&quot;</span>, <span class="at">workers=</span><span class="dv">1</span><span class="dt">L</span>, <span class="at">verbose=</span><span class="cn">FALSE</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>)</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="fu">scia_report</span>(risultato)<span class="sc">$</span>summary</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt;   records valid_before valid_after unresolved changed_cells certified_records</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 1       6            4           6          0             2                 6</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>  <span class="at">record=</span><span class="fu">seq_len</span>(<span class="fu">nrow</span>(dati)), <span class="at">FILTRO=</span>dati<span class="sc">$</span>FILTRO,</span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>  <span class="at">risposta_prima=</span>dati<span class="sc">$</span>RISP, <span class="at">risposta_dopo=</span>risultato<span class="sc">$</span>data<span class="sc">$</span>RISP,</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>  <span class="at">valido_dopo=</span>risultato<span class="sc">$</span>after<span class="sc">$</span>valid</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="right">record</th>
+<th align="left">FILTRO</th>
+<th align="left">risposta_prima</th>
+<th align="left">risposta_dopo</th>
+<th align="left">valido_dopo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">1</td>
+<td align="left">1</td>
+<td align="left">1</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="left">1</td>
+<td align="left"></td>
+<td align="left">1</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="left">2</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="left">2</td>
+<td align="left">2</td>
+<td align="left"></td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="left">1</td>
+<td align="left">2</td>
+<td align="left">2</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="right">6</td>
+<td align="left">2</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="left">TRUE</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">stopifnot</span>(risultato<span class="sc">$</span>after<span class="sc">$</span>n_invalid<span class="sc">==</span><span class="dv">0</span><span class="dt">L</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>          <span class="fu">identical</span>(risultato<span class="sc">$</span>data<span class="sc">$</span>FILTRO,dati<span class="sc">$</span>FILTRO),</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>          <span class="fu">scia_report</span>(risultato)<span class="sc">$</span>summary<span class="sc">$</span>changed_cells<span class="sc">==</span><span class="dv">2</span><span class="dt">L</span>)</span></code></pre></div>
+<p>La funzione completa la derivazione richiesta, localizza i campi e
+applica l’imputazione SCIA. Il filtro rimane invariato; cambia soltanto
+la risposta nei due record incoerenti. I record inizialmente coerenti
+rimangono invariati. Qui la derivazione globale termina; il caso e’
+diverso da una correzione condizionata in partizioni dipendenti.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>risultato<span class="sc">$</span>diagnostics[,<span class="fu">c</span>(<span class="st">&quot;record&quot;</span>,<span class="st">&quot;status&quot;</span>,<span class="st">&quot;n_changed&quot;</span>,<span class="st">&quot;actual_changes&quot;</span>,</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>                       <span class="st">&quot;actual_cost&quot;</span>,<span class="st">&quot;certified&quot;</span>,<span class="st">&quot;imputation&quot;</span>)]</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt;   record  status n_changed actual_changes actual_cost certified imputation</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; 1      1 optimal         0              0           0      TRUE  unchanged</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; 2      2 optimal         1              1           1      TRUE restricted</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 3      3 optimal         0              0           0      TRUE  unchanged</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 4      4 optimal         1              1           1      TRUE restricted</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; 5      5 optimal         0              0           0      TRUE  unchanged</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; 6      6 optimal         0              0           0      TRUE  unchanged</span></span></code></pre></div>
+<p><code>status</code> descrive l’esito della localizzazione.
+<code>actual_changes</code> e <code>actual_cost</code> descrivono le
+modifiche effettive dopo l’imputazione. <code>certified</code> richiede
+il soddisfacimento delle condizioni di certificazione, non soltanto una
+correzione coerente. <code>imputation</code> distingue le modalita’
+ristretta, allargata, sequenziale e gli altri esiti previsti.</p>
+</div>
+<div id="creare-e-rileggere-i-file-scia" class="section level2">
+<h2>Creare e rileggere i file SCIA</h2>
+<p>La stessa descrizione si puo’ esprimere nei file del progetto
+storico. L’esempio seguente scrive in una cartella temporanea: i dati
+dell’utente non sono utilizzati.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>cartella_input <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="st">&quot;rescia_input_&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">scia_write_project</span>(modello, cartella_input, <span class="at">data=</span>dati)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="fu">sort</span>(<span class="fu">basename</span>(<span class="fu">list.files</span>(cartella_input)))</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;DATI.dat&quot;         &quot;LISTE.dat&quot;        &quot;MINSET.dat&quot;       &quot;REGOLE.dat&quot;      </span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; [5] &quot;ReSCIA_MODEL.rds&quot; &quot;STRUTT.dat&quot;       &quot;VARDOM.dat&quot;       &quot;VARFIX.dat&quot;</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>progetto <span class="ot">&lt;-</span> <span class="fu">scia_read_project</span>(cartella_input)</span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">scia_check</span>(progetto<span class="sc">$</span>model,progetto<span class="sc">$</span>data)<span class="sc">$</span>valid,prima<span class="sc">$</span>valid))</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a>cartella_output <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="st">&quot;rescia_output_&quot;</span>)</span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="fu">scia_write_project</span>(modello, cartella_output, <span class="at">data=</span>dati, <span class="at">result=</span>risultato)</span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="fu">sort</span>(<span class="fu">basename</span>(<span class="fu">list.files</span>(cartella_output)))</span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;CORRETTI.dat&quot;           &quot;DATI_CORRETTI.dat&quot;      &quot;DATI.dat&quot;              </span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt;  [4] &quot;ERRATI.dat&quot;             &quot;ESATTI.dat&quot;             &quot;INCORRETTI.dat&quot;        </span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;LISTE.dat&quot;              &quot;MINSET.dat&quot;             &quot;REGOLE.dat&quot;            </span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; [10] &quot;ReSCIA_DIAGNOSTICS.csv&quot; &quot;ReSCIA_MODEL.rds&quot;       &quot;ReSCIA_RESULT.rds&quot;     </span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; [13] &quot;ReSCIA_VARIABLES.csv&quot;   &quot;STRUTT.dat&quot;             &quot;VARDOM.dat&quot;            </span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt; [16] &quot;VARFIX.dat&quot;</span></span></code></pre></div>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Funzione</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>VARDOM.dat</code></td>
+<td>Nomi, posizioni, lunghezze e domini</td>
+</tr>
+<tr class="even">
+<td><code>REGOLE.dat</code></td>
+<td>Edit espliciti</td>
+</tr>
+<tr class="odd">
+<td><code>DATI.dat</code></td>
+<td>Dati originali</td>
+</tr>
+<tr class="even">
+<td><code>STRUTT.dat</code>, <code>LISTE.dat</code></td>
+<td>Liste, se utilizzate</td>
+</tr>
+<tr class="odd">
+<td><code>VARFIX.dat</code></td>
+<td>Fissita’, chiavi e matching</td>
+</tr>
+<tr class="even">
+<td><code>PARM.dat</code>, <code>PESI.dat</code></td>
+<td>Parametri e aggiustamenti, se presenti</td>
+</tr>
+<tr class="odd">
+<td><code>ESATTI.dat</code>, <code>ERRATI.dat</code></td>
+<td>Classificazione iniziale</td>
+</tr>
+<tr class="even">
+<td><code>CORRETTI.dat</code>, <code>INCORRETTI.dat</code></td>
+<td>Esiti sui record inizialmente errati</td>
+</tr>
+<tr class="odd">
+<td><code>DATI_CORRETTI.dat</code></td>
+<td>Dataset finale completo</td>
+</tr>
+<tr class="even">
+<td><code>ReSCIA_DIAGNOSTICS.csv</code></td>
+<td>Diagnostica per record</td>
+</tr>
+</tbody>
+</table>
+<p>ReSCIA produce anche oggetti RDS e una tabella delle modifiche per
+variabile. I file interni binari di tutti gli eseguibili storici CONCORD
+non sono un formato di interoperabilita’ promesso da questa
+implementazione.</p>
+</div>
+<div id="applicazione-ai-propri-dati" class="section level2">
+<h2>Applicazione ai propri dati</h2>
+<p>Per utilizzare una directory esistente, sostituire i percorsi
+nell’esempio:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>progetto <span class="ot">&lt;-</span> <span class="fu">scia_read_project</span>(<span class="st">&quot;D:/MIO_PROGETTO_SCIA&quot;</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>risultato <span class="ot">&lt;-</span> <span class="fu">scia_run_classic</span>(progetto, <span class="at">workers=</span><span class="dv">6</span><span class="dt">L</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>                             <span class="at">derivation_time_limit=</span><span class="dv">600</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="fu">scia_report</span>(risultato)<span class="sc">$</span>summary</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="fu">scia_write_project</span>(progetto<span class="sc">$</span>model, <span class="st">&quot;D:/MIO_OUTPUT_RESCIA&quot;</span>,</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>                   <span class="at">data=</span>progetto<span class="sc">$</span>data, <span class="at">result=</span>risultato)</span></code></pre></div>
+<p>Verificare che dati, domini e regole descrivano lo stesso
+questionario. Un numero di righe plausibile o un tracciato leggibile non
+garantiscono che i file appartengano alla stessa versione. Il controllo
+finale comprende domini ed edit; per i limiti e i certificati nelle
+partizioni leggere la quarta vignetta.</p>
+</div>
+<div id="riferimenti" class="section level2">
+<h2>Riferimenti</h2>
+<p>Istat (2004), <em>CONCORD V. 1.0</em>, par. 4.1.1-4.1.3 (pp. 35-43),
+4.2.2-4.2.4 (pp. 46-56). Le funzioni utilizzate sono documentate in
+<code>help(&quot;scia_read_project&quot;)</code>,
+<code>help(&quot;scia_run_classic&quot;)</code> e
+<code>help(&quot;scia_report&quot;)</code>.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

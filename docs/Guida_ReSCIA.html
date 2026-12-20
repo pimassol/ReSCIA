@@ -1,0 +1,1248 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Guida a ReSCIA - Pierpaolo Massoli</title><style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6;color:#17233a;background:#f4f6fa;margin:0}main{max-width:980px;margin:0 auto;padding:32px 28px;background:white}header{border-bottom:4px solid #18558a;padding-bottom:24px}h1,h2,h3{line-height:1.25;color:#154570}h1{font-size:2rem}h2{margin-top:1.8em}a{color:#145987}article{padding-top:32px;margin-top:32px;border-top:1px solid #cad4e0}pre{overflow:auto;padding:16px;border:1px solid #d5deea;background:#f5f7fa;font-size:.88rem;line-height:1.45}code{font-family:Consolas,monospace;font-size:.93em}table{border-collapse:collapse;width:100%;margin:20px 0;font-size:.92em}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #d8e0ea}th{background:#eaf1f8}blockquote{border-left:4px solid #aac3dd;padding-left:16px;color:#40546c}.subtitle{color:#526a80}.guide-version{display:inline-block;background:#e8f2ed;color:#196044;padding:3px 12px;border-radius:4px}@media print{body{background:white}main{max-width:none;padding:0}article{break-before:page}pre{white-space:pre-wrap}a{color:inherit}}</style></head><body><main><header><span class="guide-version">ReSCIA 0.7.3</span><h1>Guida a ReSCIA</h1><p class="subtitle">Pierpaolo Massoli - 19 dicembre 2026</p><p>Quattro vignette con esempi R eseguiti: dal manuale CONCORD-SCIA alle funzionalita&#x27; della nuova implementazione.</p><ol><li><a href="#chapter-1">01 - Da CONCORD-SCIA a ReSCIA: metodo,
+continuita e novita</a></li><li><a href="#chapter-2">02 - Primi passi: un questionario con
+filtro e i file SCIA</a></li><li><a href="#chapter-3">03 - Fissita, costi e imputazione: scelte
+dell’utente e novita di ReSCIA</a></li><li><a href="#chapter-4">04 - Partizioni, derivazione simbolica e
+lettura dei certificati</a></li></ol></header><article id="chapter-1">
+
+
+
+
+<h1 class="title toc-ignore">01 - Da CONCORD-SCIA a ReSCIA: metodo,
+continuita e novita</h1>
+
+
+
+
+<div id="c1-TOC">
+<ul>
+<li><a href="#c1-obiettivo-e-riferimenti" id="c1-toc-obiettivo-e-riferimenti">Obiettivo e riferimenti</a></li>
+<li><a href="#c1-controllare-localizzare-e-imputare-sono-fasi-diverse" id="c1-toc-controllare-localizzare-e-imputare-sono-fasi-diverse">Controllare,
+localizzare e imputare sono fasi diverse</a></li>
+<li><a href="#c1-domini-incompatibilita-e-blank" id="c1-toc-domini-incompatibilita-e-blank">Domini, incompatibilita’ e
+blank</a></li>
+<li><a href="#c1-perche-derivare-prima-di-localizzare" id="c1-toc-perche-derivare-prima-di-localizzare">Perche’ derivare prima di
+localizzare</a></li>
+<li><a href="#c1-novita-specifiche-del-progetto-rescia" id="c1-toc-novita-specifiche-del-progetto-rescia">Novita’ specifiche del
+progetto ReSCIA</a></li>
+<li><a href="#c1-riferimenti" id="c1-toc-riferimenti">Riferimenti</a></li>
+</ul>
+</div>
+
+<div id="c1-obiettivo-e-riferimenti" class="section level2">
+<h2>Obiettivo e riferimenti</h2>
+<p>Questa guida presenta ReSCIA a chi conosce CONCORD-SCIA e a chi
+incontra per la prima volta l’editing statistico. Il riferimento storico
+e’ il manuale Istat <strong>CONCORD V. 1.0: Controllo e correzione dei
+dati. Manuale utente e aspetti metodologici</strong>, marzo 2004, a cura
+di Ercole Riccini Margarucci, con la collaborazione di Giulio
+Barcaroli.</p>
+<p>I rinvii indicano le pagine stampate del manuale. Le spiegazioni sono
+una rielaborazione per questa implementazione; schermate e testo del
+manuale non sono riprodotti nel pacchetto.</p>
+<p>CONCORD integra SCIA, GRANADA e RIDA (presentazione, pp. 6-7). ReSCIA
+sviluppa il percorso categorico Fellegi-Holt e l’imputazione SCIA; non
+implementa l’intera interfaccia grafica o tutti i moduli CONCORD. Il
+nome unisce <em>R evolved</em> e SCIA. Autore di ReSCIA:
+<strong>Pierpaolo Massoli</strong>.</p>
+</div>
+<div id="c1-controllare-localizzare-e-imputare-sono-fasi-diverse" class="section level2">
+<h2>Controllare, localizzare e imputare sono fasi diverse</h2>
+<p>Un controllo stabilisce che un record e’ incoerente con un insieme di
+regole. La violazione non identifica automaticamente quale risposta sia
+falsa. Se eta’ e stato civile sono incompatibili, possono essere errati
+l’uno, l’altro o entrambi. La localizzazione sceglie i campi da
+modificare; l’imputazione assegna loro nuovi valori ammissibili.</p>
+<p>Il minimo cambiamento e’ un criterio operativo sotto un modello di
+regole, fissita’ e costi. Una soluzione coerente e ottima rispetto a
+quel criterio non identifica necessariamente il valore vero della
+risposta. Il manuale distingue questi problemi nel capitolo 1,
+pp. 14-18.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fase del manuale</th>
+<th>In ReSCIA</th>
+<th>Risultato</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Variabili e domini, par. 4.1.1</td>
+<td><code>scia_schema()</code></td>
+<td>Domini e metadati</td>
+</tr>
+<tr class="even">
+<td>Liste e incompatibilita’, par. 4.1.2-4.1.3</td>
+<td><code>scia_compile()</code>, importatori SCIA</td>
+<td>Modello di regole</td>
+</tr>
+<tr class="odd">
+<td>Controllo regole, par. 4.2.1</td>
+<td>Compilazione e semplificazione</td>
+<td>Errori sintattici e ridondanze gestite</td>
+</tr>
+<tr class="even">
+<td>Check dati, par. 4.2.2</td>
+<td><code>scia_check()</code></td>
+<td>Validita’ e violazioni</td>
+</tr>
+<tr class="odd">
+<td>Derivazione, par. 4.2.3</td>
+<td><code>scia_derive_classic()</code></td>
+<td>Chiusura pertinente o stato incompleto</td>
+</tr>
+<tr class="even">
+<td>Localizzazione</td>
+<td><code>scia_localize_classic()</code></td>
+<td>Campi selezionati, costo e stato</td>
+</tr>
+<tr class="odd">
+<td>Imputazione, par. 4.2.4</td>
+<td><code>scia_impute_classic()</code></td>
+<td>Correzioni e diagnostica</td>
+</tr>
+<tr class="even">
+<td>Intero percorso classico</td>
+<td><code>scia_run_classic()</code></td>
+<td>Risultato verificato</td>
+</tr>
+</tbody>
+</table>
+<p>La compilazione controlla sintassi e codici e puo’ semplificare le
+regole. La verifica della consistenza logica complessiva non si
+esaurisce nella sola sintassi: derivazione e controlli dei metadati
+possono far emergere contraddizioni ulteriori.</p>
+</div>
+<div id="c1-domini-incompatibilita-e-blank" class="section level2">
+<h2>Domini, incompatibilita’ e blank</h2>
+<p>Il dominio elenca i codici ammissibili di un campo. Un edit di
+incompatibilita’ descrive una combinazione <strong>vietata</strong>:
+tutte le sue condizioni devono essere vere perche’ quel record lo violi.
+Le condizioni nello stesso edit sono in AND.</p>
+<div class="sourceCode" id="c1-cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="c1-cb1-1"><a href="#c1-cb1-1" tabindex="-1"></a>schema <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(<span class="fu">list</span>(<span class="at">A=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>), <span class="at">B=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>), <span class="at">C=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>)))</span>
+<span id="c1-cb1-2"><a href="#c1-cb1-2" tabindex="-1"></a>modello <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema, <span class="fu">c</span>(<span class="st">&quot;A(1) B(1)&quot;</span>, <span class="st">&quot;A(0) C(1)&quot;</span>))</span>
+<span id="c1-cb1-3"><a href="#c1-cb1-3" tabindex="-1"></a>dati <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">A=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>), <span class="at">B=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>,<span class="st">&quot;0&quot;</span>), <span class="at">C=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>))</span>
+<span id="c1-cb1-4"><a href="#c1-cb1-4" tabindex="-1"></a><span class="fu">scia_check</span>(modello, dati)<span class="sc">$</span>valid</span>
+<span id="c1-cb1-5"><a href="#c1-cb1-5" tabindex="-1"></a><span class="co">#&gt; [1] FALSE  TRUE  TRUE</span></span></code></pre></div>
+<p><code>A(1) B(1)</code> vieta A=1 insieme a B=1. Non e’ un comando che
+assegna un valore. Per un campo che ammette il blank, il codice R e’
+<code>&quot;&quot;</code>; nella sintassi delle regole <code>X()</code> seleziona
+il blank e <code>X&lt;)</code> il suo complemento nel dominio. Un blank
+ammesso nel dominio puo’ comunque essere vietato da un edit quando la
+domanda e’ dovuta. La seconda vignetta mostra questa distinzione.</p>
+<p>Le liste OR e AND abbreviano la scrittura degli edit, come nel par.
+4.1.2 del manuale. Una lista OR espande la regola sui singoli membri;
+una lista AND riunisce le condizioni dei membri nello stesso edit. Gli
+importatori leggono <code>STRUTT.dat</code> e <code>LISTE.dat</code>
+secondo questa convenzione.</p>
+</div>
+<div id="c1-perche-derivare-prima-di-localizzare" class="section level2">
+<h2>Perche’ derivare prima di localizzare</h2>
+<p>Nel record A=1, B=1, C=1, il primo edit e’ violato e il secondo no.
+Cambiare soltanto A per far passare il primo attiva il secondo. Le due
+regole implicano che B=1 e C=1 non possono coesistere per alcun valore
+di A. La derivazione esplicita questa incompatibilita’.</p>
+<div class="sourceCode" id="c1-cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="c1-cb2-1"><a href="#c1-cb2-1" tabindex="-1"></a>completo <span class="ot">&lt;-</span> <span class="fu">scia_derive_classic</span>(modello, <span class="at">workers=</span><span class="dv">1</span><span class="dt">L</span>, <span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c1-cb2-2"><a href="#c1-cb2-2" tabindex="-1"></a><span class="fu">stopifnot</span>(completo<span class="sc">$</span>complete)</span>
+<span id="c1-cb2-3"><a href="#c1-cb2-3" tabindex="-1"></a>completo<span class="sc">$</span>edits</span>
+<span id="c1-cb2-4"><a href="#c1-cb2-4" tabindex="-1"></a><span class="co">#&gt; [[1]]</span></span>
+<span id="c1-cb2-5"><a href="#c1-cb2-5" tabindex="-1"></a><span class="co">#&gt; [[1]]$A</span></span>
+<span id="c1-cb2-6"><a href="#c1-cb2-6" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot;</span></span>
+<span id="c1-cb2-7"><a href="#c1-cb2-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="c1-cb2-8"><a href="#c1-cb2-8" tabindex="-1"></a><span class="co">#&gt; [[1]]$B</span></span>
+<span id="c1-cb2-9"><a href="#c1-cb2-9" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot;</span></span>
+<span id="c1-cb2-10"><a href="#c1-cb2-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="c1-cb2-11"><a href="#c1-cb2-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="c1-cb2-12"><a href="#c1-cb2-12" tabindex="-1"></a><span class="co">#&gt; [[2]]</span></span>
+<span id="c1-cb2-13"><a href="#c1-cb2-13" tabindex="-1"></a><span class="co">#&gt; [[2]]$A</span></span>
+<span id="c1-cb2-14"><a href="#c1-cb2-14" tabindex="-1"></a><span class="co">#&gt; [1] &quot;0&quot;</span></span>
+<span id="c1-cb2-15"><a href="#c1-cb2-15" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="c1-cb2-16"><a href="#c1-cb2-16" tabindex="-1"></a><span class="co">#&gt; [[2]]$C</span></span>
+<span id="c1-cb2-17"><a href="#c1-cb2-17" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot;</span></span>
+<span id="c1-cb2-18"><a href="#c1-cb2-18" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="c1-cb2-19"><a href="#c1-cb2-19" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="c1-cb2-20"><a href="#c1-cb2-20" tabindex="-1"></a><span class="co">#&gt; [[3]]</span></span>
+<span id="c1-cb2-21"><a href="#c1-cb2-21" tabindex="-1"></a><span class="co">#&gt; [[3]]$B</span></span>
+<span id="c1-cb2-22"><a href="#c1-cb2-22" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot;</span></span>
+<span id="c1-cb2-23"><a href="#c1-cb2-23" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="c1-cb2-24"><a href="#c1-cb2-24" tabindex="-1"></a><span class="co">#&gt; [[3]]$C</span></span>
+<span id="c1-cb2-25"><a href="#c1-cb2-25" tabindex="-1"></a><span class="co">#&gt; [1] &quot;1&quot;</span></span>
+<span id="c1-cb2-26"><a href="#c1-cb2-26" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">scia_check</span>(modello, dati)<span class="sc">$</span>valid,</span>
+<span id="c1-cb2-27"><a href="#c1-cb2-27" tabindex="-1"></a>                    <span class="fu">scia_check</span>(completo, dati)<span class="sc">$</span>valid))</span>
+<span id="c1-cb2-28"><a href="#c1-cb2-28" tabindex="-1"></a>localizzazione <span class="ot">&lt;-</span> <span class="fu">scia_localize_classic</span>(completo, dati,</span>
+<span id="c1-cb2-29"><a href="#c1-cb2-29" tabindex="-1"></a>                                       <span class="at">algorithm=</span><span class="st">&quot;exact_cover&quot;</span>, <span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c1-cb2-30"><a href="#c1-cb2-30" tabindex="-1"></a>localizzazione<span class="sc">$</span>diagnostics[,<span class="fu">c</span>(<span class="st">&quot;record&quot;</span>,<span class="st">&quot;status&quot;</span>,<span class="st">&quot;cost&quot;</span>,<span class="st">&quot;n_changed&quot;</span>)]</span>
+<span id="c1-cb2-31"><a href="#c1-cb2-31" tabindex="-1"></a><span class="co">#&gt;   record  status cost n_changed</span></span>
+<span id="c1-cb2-32"><a href="#c1-cb2-32" tabindex="-1"></a><span class="co">#&gt; 1      1 optimal    1         1</span></span>
+<span id="c1-cb2-33"><a href="#c1-cb2-33" tabindex="-1"></a><span class="co">#&gt; 2      2 optimal    0         0</span></span>
+<span id="c1-cb2-34"><a href="#c1-cb2-34" tabindex="-1"></a><span class="co">#&gt; 3      3 optimal    0         0</span></span></code></pre></div>
+<p>La derivazione conserva il significato logico del sistema, ma rende
+espliciti i vincoli necessari alla copertura classica degli edit
+violati. La famiglia di funzioni <code>*_classic</code> richiede la
+completezza pertinente prima di correggere. Il manuale tratta questa
+sequenza ai par. 4.2.3-4.2.4, pp. 49-55.</p>
+</div>
+<div id="c1-novita-specifiche-del-progetto-rescia" class="section level2">
+<h2>Novita’ specifiche del progetto ReSCIA</h2>
+<p>Questa tabella distingue le estensioni dell’implementazione dalle
+componenti gia’ presenti nel metodo storico. Non rivendica come nuovi in
+letteratura concetti gia’ noti, come la copertura esatta o il
+partizionamento.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Componente</th>
+<th>Continuita’ con SCIA</th>
+<th>Evoluzione in ReSCIA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Metodo</td>
+<td>Derivazione, localizzazione, imputazione</td>
+<td>API R riproducibili e motore C++17</td>
+</tr>
+<tr class="even">
+<td>Localizzazione</td>
+<td>Opzione INSMIN/RANDU <code>legacy_greedy</code></td>
+<td><code>exact_cover</code> come default; costi positivi e stati
+espliciti</td>
+</tr>
+<tr class="odd">
+<td>Memoria</td>
+<td>Insiemi di edit e classi di dominio</td>
+<td>Strutture dinamiche e budget configurabili</td>
+</tr>
+<tr class="even">
+<td>Derivazione</td>
+<td>Eliminazione FH</td>
+<td>Agenda, ripresa e derivatore di riferimento</td>
+</tr>
+<tr class="odd">
+<td>Grandi modelli</td>
+<td>Partizioni gia’ richiamate nel manuale, p. 34</td>
+<td>Pianificazione, verifiche e supporti simbolici fra blocchi</td>
+</tr>
+<tr class="even">
+<td>Campi fissi</td>
+<td>Fissita’ e chiavi</td>
+<td>Derivazione <code>mutable</code> con parametri fissi simbolici</td>
+</tr>
+<tr class="odd">
+<td>Esecuzione</td>
+<td>Controlli e statistiche</td>
+<td>Parallelismo sui record, checkpoint e cache</td>
+</tr>
+<tr class="even">
+<td>Risultati</td>
+<td>Coerenza finale</td>
+<td>Distinzione fra validita’, costo locale e certificato globale</td>
+</tr>
+<tr class="odd">
+<td>Verifica</td>
+<td>Confronto con il comportamento storico</td>
+<td>Fixture sintetiche, oracoli esaustivi e regressioni</td>
+</tr>
+</tbody>
+</table>
+<p>Il manuale documenta limiti di capacita’ e arresti delle matrici
+(pp. 59-60). ReSCIA espone limiti di risorse modificabili: questo evita
+alcune capacita’ fisse dell’implementazione storica, ma non garantisce
+che una chiusura grande termini entro un tempo o una memoria
+prefissati.</p>
+<p>La quarta vignetta chiarisce la modalita’ <code>mutable</code> e il
+significato dei certificati quando le partizioni dipendono fra loro. La
+terza distingue i costi di localizzazione dai pesi delle distribuzioni
+di imputazione.</p>
+</div>
+<div id="c1-riferimenti" class="section level2">
+<h2>Riferimenti</h2>
+<ul>
+<li>Istat (2004), <em>CONCORD V. 1.0. Controllo e correzione dei dati.
+Manuale utente e aspetti metodologici</em>, capp. 1 e 4, appendice
+pp. 135-145.</li>
+<li>Fellegi, I. P. e Holt, D. (1976), <em>A systematic approach to
+automatic edit and imputation</em>, JASA 71(353), 17-35.</li>
+<li>La documentazione del pacchetto:
+<code>help(&quot;scia_run_classic&quot;)</code> e
+<code>citation(&quot;ReSCIA&quot;)</code>.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+
+
+</article><article id="chapter-2">
+
+
+
+
+<h1 class="title toc-ignore">02 - Primi passi: un questionario con
+filtro e i file SCIA</h1>
+
+
+
+
+<div id="c2-TOC">
+<ul>
+<li><a href="#c2-un-piccolo-questionario-leggibile" id="c2-toc-un-piccolo-questionario-leggibile">Un piccolo questionario
+leggibile</a></li>
+<li><a href="#c2-definire-il-modello" id="c2-toc-definire-il-modello">Definire
+il modello</a></li>
+<li><a href="#c2-controllare-prima-della-correzione" id="c2-toc-controllare-prima-della-correzione">Controllare prima della
+correzione</a></li>
+<li><a href="#c2-eseguire-il-percorso-classico" id="c2-toc-eseguire-il-percorso-classico">Eseguire il percorso
+classico</a></li>
+<li><a href="#c2-creare-e-rileggere-i-file-scia" id="c2-toc-creare-e-rileggere-i-file-scia">Creare e rileggere i file
+SCIA</a></li>
+<li><a href="#c2-applicazione-ai-propri-dati" id="c2-toc-applicazione-ai-propri-dati">Applicazione ai propri
+dati</a></li>
+<li><a href="#c2-riferimenti" id="c2-toc-riferimenti">Riferimenti</a></li>
+</ul>
+</div>
+
+<div id="c2-un-piccolo-questionario-leggibile" class="section level2">
+<h2>Un piccolo questionario leggibile</h2>
+<p>Un filtro stabilisce se una domanda deve essere compilata:</p>
+<ul>
+<li>FILTRO=1: RISP e’ dovuta, con codice 1 oppure 2;</li>
+<li>FILTRO=2: la domanda e’ saltata, quindi RISP deve essere blank.</li>
+</ul>
+<p>Il filtro e’ considerato affidabile e mantenuto fisso. Questo e’ un
+esempio didattico con sei record sintetici, non il caso FL525. Richiama
+le regole di compilazione e le liste descritte nel manuale CONCORD, par.
+4.1.1-4.1.3, pp. 35-43.</p>
+</div>
+<div id="c2-definire-il-modello" class="section level2">
+<h2>Definire il modello</h2>
+<div class="sourceCode" id="c2-cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="c2-cb1-1"><a href="#c2-cb1-1" tabindex="-1"></a>schema <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(</span>
+<span id="c2-cb1-2"><a href="#c2-cb1-2" tabindex="-1"></a>  <span class="at">domains=</span><span class="fu">list</span>(<span class="at">FILTRO=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;2&quot;</span>), <span class="at">RISP=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;2&quot;</span>,<span class="st">&quot;&quot;</span>)),</span>
+<span id="c2-cb1-3"><a href="#c2-cb1-3" tabindex="-1"></a>  <span class="at">position=</span><span class="fu">c</span>(<span class="at">FILTRO=</span><span class="dv">1</span><span class="dt">L</span>, <span class="at">RISP=</span><span class="dv">2</span><span class="dt">L</span>),</span>
+<span id="c2-cb1-4"><a href="#c2-cb1-4" tabindex="-1"></a>  <span class="at">width=</span><span class="fu">c</span>(<span class="at">FILTRO=</span><span class="dv">1</span><span class="dt">L</span>, <span class="at">RISP=</span><span class="dv">1</span><span class="dt">L</span>),</span>
+<span id="c2-cb1-5"><a href="#c2-cb1-5" tabindex="-1"></a>  <span class="at">fixity=</span><span class="fu">c</span>(<span class="at">FILTRO=</span><span class="dv">9</span><span class="dt">L</span>)</span>
+<span id="c2-cb1-6"><a href="#c2-cb1-6" tabindex="-1"></a>)</span>
+<span id="c2-cb1-7"><a href="#c2-cb1-7" tabindex="-1"></a>regole <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;FILTRO(1) RISP()&quot;</span>, <span class="st">&quot;FILTRO(2) RISP&lt;)&quot;</span>)</span>
+<span id="c2-cb1-8"><a href="#c2-cb1-8" tabindex="-1"></a>modello <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema, regole)</span>
+<span id="c2-cb1-9"><a href="#c2-cb1-9" tabindex="-1"></a>dati <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="c2-cb1-10"><a href="#c2-cb1-10" tabindex="-1"></a>  <span class="at">FILTRO=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;1&quot;</span>,<span class="st">&quot;2&quot;</span>,<span class="st">&quot;2&quot;</span>,<span class="st">&quot;1&quot;</span>,<span class="st">&quot;2&quot;</span>),</span>
+<span id="c2-cb1-11"><a href="#c2-cb1-11" tabindex="-1"></a>  <span class="at">RISP=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;&quot;</span>,<span class="st">&quot;&quot;</span>,<span class="st">&quot;2&quot;</span>,<span class="st">&quot;2&quot;</span>,<span class="st">&quot;&quot;</span>),</span>
+<span id="c2-cb1-12"><a href="#c2-cb1-12" tabindex="-1"></a>  <span class="at">stringsAsFactors=</span><span class="cn">FALSE</span></span>
+<span id="c2-cb1-13"><a href="#c2-cb1-13" tabindex="-1"></a>)</span></code></pre></div>
+<p>Le due regole esprimono le combinazioni proibite: domanda dovuta
+senza risposta, oppure domanda saltata con una risposta. Il blank
+appartiene al dominio perche’ e’ legittimo nei salti; gli edit ne
+regolano l’ammissibilita’ contestuale. In ReSCIA i codici sono
+normalizzati come stringhe. Un <code>NA</code> e’ normalizzato a blank:
+il suo trattamento dipende quindi da dominio ed edit.</p>
+<p>Le posizioni e larghezze sono necessarie per
+l’importazione/esportazione a larghezza fissa. Un modello costruito
+soltanto per data frame R puo’ ometterle. Il codice di fissita’ 9 rende
+FILTRO immutabile.</p>
+</div>
+<div id="c2-controllare-prima-della-correzione" class="section level2">
+<h2>Controllare prima della correzione</h2>
+<div class="sourceCode" id="c2-cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="c2-cb2-1"><a href="#c2-cb2-1" tabindex="-1"></a>prima <span class="ot">&lt;-</span> <span class="fu">scia_check</span>(modello, dati)</span>
+<span id="c2-cb2-2"><a href="#c2-cb2-2" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(<span class="at">record=</span><span class="fu">seq_len</span>(<span class="fu">nrow</span>(dati)), dati, <span class="at">valido=</span>prima<span class="sc">$</span>valid))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="right">record</th>
+<th align="left">FILTRO</th>
+<th align="left">RISP</th>
+<th align="left">valido</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">1</td>
+<td align="left">1</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="left">1</td>
+<td align="left"></td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="left">2</td>
+<td align="left"></td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="left">2</td>
+<td align="left">2</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="left">1</td>
+<td align="left">2</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="right">6</td>
+<td align="left">2</td>
+<td align="left"></td>
+<td align="left">TRUE</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="c2-cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="c2-cb3-1"><a href="#c2-cb3-1" tabindex="-1"></a><span class="fu">stopifnot</span>(prima<span class="sc">$</span>n_valid<span class="sc">==</span><span class="dv">4</span><span class="dt">L</span>, prima<span class="sc">$</span>n_invalid<span class="sc">==</span><span class="dv">2</span><span class="dt">L</span>)</span></code></pre></div>
+<p>Le righe 2 e 4 sono incoerenti. Il controllo segnala le violazioni,
+ma non modifica il data frame. Conservare sempre l’input per
+confrontarlo con il risultato.</p>
+</div>
+<div id="c2-eseguire-il-percorso-classico" class="section level2">
+<h2>Eseguire il percorso classico</h2>
+<div class="sourceCode" id="c2-cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="c2-cb4-1"><a href="#c2-cb4-1" tabindex="-1"></a>risultato <span class="ot">&lt;-</span> <span class="fu">scia_run_classic</span>(</span>
+<span id="c2-cb4-2"><a href="#c2-cb4-2" tabindex="-1"></a>  modello, dati, <span class="at">algorithm=</span><span class="st">&quot;exact_cover&quot;</span>, <span class="at">workers=</span><span class="dv">1</span><span class="dt">L</span>, <span class="at">verbose=</span><span class="cn">FALSE</span></span>
+<span id="c2-cb4-3"><a href="#c2-cb4-3" tabindex="-1"></a>)</span>
+<span id="c2-cb4-4"><a href="#c2-cb4-4" tabindex="-1"></a><span class="fu">scia_report</span>(risultato)<span class="sc">$</span>summary</span>
+<span id="c2-cb4-5"><a href="#c2-cb4-5" tabindex="-1"></a><span class="co">#&gt;   records valid_before valid_after unresolved changed_cells certified_records</span></span>
+<span id="c2-cb4-6"><a href="#c2-cb4-6" tabindex="-1"></a><span class="co">#&gt; 1       6            4           6          0             2                 6</span></span>
+<span id="c2-cb4-7"><a href="#c2-cb4-7" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(</span>
+<span id="c2-cb4-8"><a href="#c2-cb4-8" tabindex="-1"></a>  <span class="at">record=</span><span class="fu">seq_len</span>(<span class="fu">nrow</span>(dati)), <span class="at">FILTRO=</span>dati<span class="sc">$</span>FILTRO,</span>
+<span id="c2-cb4-9"><a href="#c2-cb4-9" tabindex="-1"></a>  <span class="at">risposta_prima=</span>dati<span class="sc">$</span>RISP, <span class="at">risposta_dopo=</span>risultato<span class="sc">$</span>data<span class="sc">$</span>RISP,</span>
+<span id="c2-cb4-10"><a href="#c2-cb4-10" tabindex="-1"></a>  <span class="at">valido_dopo=</span>risultato<span class="sc">$</span>after<span class="sc">$</span>valid</span>
+<span id="c2-cb4-11"><a href="#c2-cb4-11" tabindex="-1"></a>))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="right">record</th>
+<th align="left">FILTRO</th>
+<th align="left">risposta_prima</th>
+<th align="left">risposta_dopo</th>
+<th align="left">valido_dopo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">1</td>
+<td align="left">1</td>
+<td align="left">1</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="left">1</td>
+<td align="left"></td>
+<td align="left">1</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="left">2</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="left">2</td>
+<td align="left">2</td>
+<td align="left"></td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="left">1</td>
+<td align="left">2</td>
+<td align="left">2</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="right">6</td>
+<td align="left">2</td>
+<td align="left"></td>
+<td align="left"></td>
+<td align="left">TRUE</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="c2-cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="c2-cb5-1"><a href="#c2-cb5-1" tabindex="-1"></a><span class="fu">stopifnot</span>(risultato<span class="sc">$</span>after<span class="sc">$</span>n_invalid<span class="sc">==</span><span class="dv">0</span><span class="dt">L</span>,</span>
+<span id="c2-cb5-2"><a href="#c2-cb5-2" tabindex="-1"></a>          <span class="fu">identical</span>(risultato<span class="sc">$</span>data<span class="sc">$</span>FILTRO,dati<span class="sc">$</span>FILTRO),</span>
+<span id="c2-cb5-3"><a href="#c2-cb5-3" tabindex="-1"></a>          <span class="fu">scia_report</span>(risultato)<span class="sc">$</span>summary<span class="sc">$</span>changed_cells<span class="sc">==</span><span class="dv">2</span><span class="dt">L</span>)</span></code></pre></div>
+<p>La funzione completa la derivazione richiesta, localizza i campi e
+applica l’imputazione SCIA. Il filtro rimane invariato; cambia soltanto
+la risposta nei due record incoerenti. I record inizialmente coerenti
+rimangono invariati. Qui la derivazione globale termina; il caso e’
+diverso da una correzione condizionata in partizioni dipendenti.</p>
+<div class="sourceCode" id="c2-cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="c2-cb6-1"><a href="#c2-cb6-1" tabindex="-1"></a>risultato<span class="sc">$</span>diagnostics[,<span class="fu">c</span>(<span class="st">&quot;record&quot;</span>,<span class="st">&quot;status&quot;</span>,<span class="st">&quot;n_changed&quot;</span>,<span class="st">&quot;actual_changes&quot;</span>,</span>
+<span id="c2-cb6-2"><a href="#c2-cb6-2" tabindex="-1"></a>                       <span class="st">&quot;actual_cost&quot;</span>,<span class="st">&quot;certified&quot;</span>,<span class="st">&quot;imputation&quot;</span>)]</span>
+<span id="c2-cb6-3"><a href="#c2-cb6-3" tabindex="-1"></a><span class="co">#&gt;   record  status n_changed actual_changes actual_cost certified imputation</span></span>
+<span id="c2-cb6-4"><a href="#c2-cb6-4" tabindex="-1"></a><span class="co">#&gt; 1      1 optimal         0              0           0      TRUE  unchanged</span></span>
+<span id="c2-cb6-5"><a href="#c2-cb6-5" tabindex="-1"></a><span class="co">#&gt; 2      2 optimal         1              1           1      TRUE restricted</span></span>
+<span id="c2-cb6-6"><a href="#c2-cb6-6" tabindex="-1"></a><span class="co">#&gt; 3      3 optimal         0              0           0      TRUE  unchanged</span></span>
+<span id="c2-cb6-7"><a href="#c2-cb6-7" tabindex="-1"></a><span class="co">#&gt; 4      4 optimal         1              1           1      TRUE restricted</span></span>
+<span id="c2-cb6-8"><a href="#c2-cb6-8" tabindex="-1"></a><span class="co">#&gt; 5      5 optimal         0              0           0      TRUE  unchanged</span></span>
+<span id="c2-cb6-9"><a href="#c2-cb6-9" tabindex="-1"></a><span class="co">#&gt; 6      6 optimal         0              0           0      TRUE  unchanged</span></span></code></pre></div>
+<p><code>status</code> descrive l’esito della localizzazione.
+<code>actual_changes</code> e <code>actual_cost</code> descrivono le
+modifiche effettive dopo l’imputazione. <code>certified</code> richiede
+il soddisfacimento delle condizioni di certificazione, non soltanto una
+correzione coerente. <code>imputation</code> distingue le modalita’
+ristretta, allargata, sequenziale e gli altri esiti previsti.</p>
+</div>
+<div id="c2-creare-e-rileggere-i-file-scia" class="section level2">
+<h2>Creare e rileggere i file SCIA</h2>
+<p>La stessa descrizione si puo’ esprimere nei file del progetto
+storico. L’esempio seguente scrive in una cartella temporanea: i dati
+dell’utente non sono utilizzati.</p>
+<div class="sourceCode" id="c2-cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="c2-cb7-1"><a href="#c2-cb7-1" tabindex="-1"></a>cartella_input <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="st">&quot;rescia_input_&quot;</span>)</span>
+<span id="c2-cb7-2"><a href="#c2-cb7-2" tabindex="-1"></a><span class="fu">scia_write_project</span>(modello, cartella_input, <span class="at">data=</span>dati)</span>
+<span id="c2-cb7-3"><a href="#c2-cb7-3" tabindex="-1"></a><span class="fu">sort</span>(<span class="fu">basename</span>(<span class="fu">list.files</span>(cartella_input)))</span>
+<span id="c2-cb7-4"><a href="#c2-cb7-4" tabindex="-1"></a><span class="co">#&gt; [1] &quot;DATI.dat&quot;         &quot;LISTE.dat&quot;        &quot;MINSET.dat&quot;       &quot;REGOLE.dat&quot;      </span></span>
+<span id="c2-cb7-5"><a href="#c2-cb7-5" tabindex="-1"></a><span class="co">#&gt; [5] &quot;ReSCIA_MODEL.rds&quot; &quot;STRUTT.dat&quot;       &quot;VARDOM.dat&quot;       &quot;VARFIX.dat&quot;</span></span>
+<span id="c2-cb7-6"><a href="#c2-cb7-6" tabindex="-1"></a>progetto <span class="ot">&lt;-</span> <span class="fu">scia_read_project</span>(cartella_input)</span>
+<span id="c2-cb7-7"><a href="#c2-cb7-7" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">scia_check</span>(progetto<span class="sc">$</span>model,progetto<span class="sc">$</span>data)<span class="sc">$</span>valid,prima<span class="sc">$</span>valid))</span>
+<span id="c2-cb7-8"><a href="#c2-cb7-8" tabindex="-1"></a></span>
+<span id="c2-cb7-9"><a href="#c2-cb7-9" tabindex="-1"></a>cartella_output <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="st">&quot;rescia_output_&quot;</span>)</span>
+<span id="c2-cb7-10"><a href="#c2-cb7-10" tabindex="-1"></a><span class="fu">scia_write_project</span>(modello, cartella_output, <span class="at">data=</span>dati, <span class="at">result=</span>risultato)</span>
+<span id="c2-cb7-11"><a href="#c2-cb7-11" tabindex="-1"></a><span class="fu">sort</span>(<span class="fu">basename</span>(<span class="fu">list.files</span>(cartella_output)))</span>
+<span id="c2-cb7-12"><a href="#c2-cb7-12" tabindex="-1"></a><span class="co">#&gt;  [1] &quot;CORRETTI.dat&quot;           &quot;DATI_CORRETTI.dat&quot;      &quot;DATI.dat&quot;              </span></span>
+<span id="c2-cb7-13"><a href="#c2-cb7-13" tabindex="-1"></a><span class="co">#&gt;  [4] &quot;ERRATI.dat&quot;             &quot;ESATTI.dat&quot;             &quot;INCORRETTI.dat&quot;        </span></span>
+<span id="c2-cb7-14"><a href="#c2-cb7-14" tabindex="-1"></a><span class="co">#&gt;  [7] &quot;LISTE.dat&quot;              &quot;MINSET.dat&quot;             &quot;REGOLE.dat&quot;            </span></span>
+<span id="c2-cb7-15"><a href="#c2-cb7-15" tabindex="-1"></a><span class="co">#&gt; [10] &quot;ReSCIA_DIAGNOSTICS.csv&quot; &quot;ReSCIA_MODEL.rds&quot;       &quot;ReSCIA_RESULT.rds&quot;     </span></span>
+<span id="c2-cb7-16"><a href="#c2-cb7-16" tabindex="-1"></a><span class="co">#&gt; [13] &quot;ReSCIA_VARIABLES.csv&quot;   &quot;STRUTT.dat&quot;             &quot;VARDOM.dat&quot;            </span></span>
+<span id="c2-cb7-17"><a href="#c2-cb7-17" tabindex="-1"></a><span class="co">#&gt; [16] &quot;VARFIX.dat&quot;</span></span></code></pre></div>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>File</th>
+<th>Funzione</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>VARDOM.dat</code></td>
+<td>Nomi, posizioni, lunghezze e domini</td>
+</tr>
+<tr class="even">
+<td><code>REGOLE.dat</code></td>
+<td>Edit espliciti</td>
+</tr>
+<tr class="odd">
+<td><code>DATI.dat</code></td>
+<td>Dati originali</td>
+</tr>
+<tr class="even">
+<td><code>STRUTT.dat</code>, <code>LISTE.dat</code></td>
+<td>Liste, se utilizzate</td>
+</tr>
+<tr class="odd">
+<td><code>VARFIX.dat</code></td>
+<td>Fissita’, chiavi e matching</td>
+</tr>
+<tr class="even">
+<td><code>PARM.dat</code>, <code>PESI.dat</code></td>
+<td>Parametri e aggiustamenti, se presenti</td>
+</tr>
+<tr class="odd">
+<td><code>ESATTI.dat</code>, <code>ERRATI.dat</code></td>
+<td>Classificazione iniziale</td>
+</tr>
+<tr class="even">
+<td><code>CORRETTI.dat</code>, <code>INCORRETTI.dat</code></td>
+<td>Esiti sui record inizialmente errati</td>
+</tr>
+<tr class="odd">
+<td><code>DATI_CORRETTI.dat</code></td>
+<td>Dataset finale completo</td>
+</tr>
+<tr class="even">
+<td><code>ReSCIA_DIAGNOSTICS.csv</code></td>
+<td>Diagnostica per record</td>
+</tr>
+</tbody>
+</table>
+<p>ReSCIA produce anche oggetti RDS e una tabella delle modifiche per
+variabile. I file interni binari di tutti gli eseguibili storici CONCORD
+non sono un formato di interoperabilita’ promesso da questa
+implementazione.</p>
+</div>
+<div id="c2-applicazione-ai-propri-dati" class="section level2">
+<h2>Applicazione ai propri dati</h2>
+<p>Per utilizzare una directory esistente, sostituire i percorsi
+nell’esempio:</p>
+<div class="sourceCode" id="c2-cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="c2-cb8-1"><a href="#c2-cb8-1" tabindex="-1"></a>progetto <span class="ot">&lt;-</span> <span class="fu">scia_read_project</span>(<span class="st">&quot;D:/MIO_PROGETTO_SCIA&quot;</span>)</span>
+<span id="c2-cb8-2"><a href="#c2-cb8-2" tabindex="-1"></a>risultato <span class="ot">&lt;-</span> <span class="fu">scia_run_classic</span>(progetto, <span class="at">workers=</span><span class="dv">6</span><span class="dt">L</span>,</span>
+<span id="c2-cb8-3"><a href="#c2-cb8-3" tabindex="-1"></a>                             <span class="at">derivation_time_limit=</span><span class="dv">600</span>)</span>
+<span id="c2-cb8-4"><a href="#c2-cb8-4" tabindex="-1"></a><span class="fu">scia_report</span>(risultato)<span class="sc">$</span>summary</span>
+<span id="c2-cb8-5"><a href="#c2-cb8-5" tabindex="-1"></a><span class="fu">scia_write_project</span>(progetto<span class="sc">$</span>model, <span class="st">&quot;D:/MIO_OUTPUT_RESCIA&quot;</span>,</span>
+<span id="c2-cb8-6"><a href="#c2-cb8-6" tabindex="-1"></a>                   <span class="at">data=</span>progetto<span class="sc">$</span>data, <span class="at">result=</span>risultato)</span></code></pre></div>
+<p>Verificare che dati, domini e regole descrivano lo stesso
+questionario. Un numero di righe plausibile o un tracciato leggibile non
+garantiscono che i file appartengano alla stessa versione. Il controllo
+finale comprende domini ed edit; per i limiti e i certificati nelle
+partizioni leggere la quarta vignetta.</p>
+</div>
+<div id="c2-riferimenti" class="section level2">
+<h2>Riferimenti</h2>
+<p>Istat (2004), <em>CONCORD V. 1.0</em>, par. 4.1.1-4.1.3 (pp. 35-43),
+4.2.2-4.2.4 (pp. 46-56). Le funzioni utilizzate sono documentate in
+<code>help(&quot;scia_read_project&quot;)</code>,
+<code>help(&quot;scia_run_classic&quot;)</code> e
+<code>help(&quot;scia_report&quot;)</code>.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+
+
+</article><article id="chapter-3">
+
+
+
+
+<h1 class="title toc-ignore">03 - Fissita, costi e imputazione: scelte
+dell’utente e novita di ReSCIA</h1>
+
+
+
+
+<div id="c3-TOC">
+<ul>
+<li><a href="#c3-tre-significati-diversi-da-tenere-distinti" id="c3-toc-tre-significati-diversi-da-tenere-distinti">Tre significati
+diversi da tenere distinti</a></li>
+<li><a href="#c3-un-cambiamento-economico-e-una-variabile-affidabile" id="c3-toc-un-cambiamento-economico-e-una-variabile-affidabile">Un
+cambiamento economico e una variabile affidabile</a></li>
+<li><a href="#c3-copertura-esatta-e-greedy-storico" id="c3-toc-copertura-esatta-e-greedy-storico">Copertura esatta e greedy
+storico</a></li>
+<li><a href="#c3-donatori-strati-e-sequenza-di-imputazione" id="c3-toc-donatori-strati-e-sequenza-di-imputazione">Donatori, strati e
+sequenza di imputazione</a></li>
+<li><a href="#c3-controllare-luso-dei-donatori-e-le-forzature" id="c3-toc-controllare-luso-dei-donatori-e-le-forzature">Controllare l’uso
+dei donatori e le forzature</a></li>
+<li><a href="#c3-riferimenti" id="c3-toc-riferimenti">Riferimenti</a></li>
+</ul>
+</div>
+
+<div id="c3-tre-significati-diversi-da-tenere-distinti" class="section level2">
+<h2>Tre significati diversi da tenere distinti</h2>
+<p>Il manuale CONCORD distingue la fissita’ delle variabili (par.
+4.2.4.1, pp. 51-52) dai pesi delle distribuzioni per l’imputazione (par.
+4.2.4.2, p. 53). ReSCIA espone anche costi positivi di cambiamento nella
+copertura esatta. Questi strumenti agiscono in punti diversi del
+procedimento.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parametro</th>
+<th>Che cosa controlla</th>
+<th>Riferimento</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fixity</code> nello schema</td>
+<td>Priorita’ dei campi; 9 significa immutabile</td>
+<td><code>VARFIX.dat</code></td>
+</tr>
+<tr class="even">
+<td><code>weights</code></td>
+<td>Costo dei cambiamenti nel livello di fissita’ ammissibile</td>
+<td>Localizzazione esatta</td>
+</tr>
+<tr class="odd">
+<td><code>keys</code></td>
+<td>Strato dei donatori; campi resi immutabili</td>
+<td>Chiavi in <code>VARFIX.dat</code></td>
+</tr>
+<tr class="even">
+<td><code>match</code></td>
+<td>Corrispondenza donatore/destinatario nella selezione</td>
+<td>Metadati di matching</td>
+</tr>
+<tr class="odd">
+<td><code>marginal</code></td>
+<td>Campi da imputare mediante frequenze marginali</td>
+<td>Imputazione sequenziale</td>
+</tr>
+<tr class="even">
+<td><code>marginal_weights</code>, <code>pesi_adjustments</code></td>
+<td>Supporto e masse per la forzatura</td>
+<td>Distribuzioni e <code>PESI.dat</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>I pesi di <code>PESI.dat</code> non sono i costi
+<code>weights</code> della localizzazione.</strong> I primi cambiano la
+distribuzione dei valori da imputare; i secondi cambiano il costo della
+scelta di quali campi modificare.</p>
+</div>
+<div id="c3-un-cambiamento-economico-e-una-variabile-affidabile" class="section level2">
+<h2>Un cambiamento economico e una variabile affidabile</h2>
+<p>Consideriamo l’incompatibilita’ A=1 insieme a B=1. Senza priorita’
+diverse, si preferisce cambiare il campo con il costo minore.</p>
+<div class="sourceCode" id="c3-cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="c3-cb1-1"><a href="#c3-cb1-1" tabindex="-1"></a>domini <span class="ot">&lt;-</span> <span class="fu">list</span>(<span class="at">A=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>), <span class="at">B=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>))</span>
+<span id="c3-cb1-2"><a href="#c3-cb1-2" tabindex="-1"></a>osservato <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">A=</span><span class="st">&quot;1&quot;</span>, <span class="at">B=</span><span class="st">&quot;1&quot;</span>)</span>
+<span id="c3-cb1-3"><a href="#c3-cb1-3" tabindex="-1"></a>schema <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(domini)</span>
+<span id="c3-cb1-4"><a href="#c3-cb1-4" tabindex="-1"></a>modello <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema,<span class="st">&quot;A(1) B(1)&quot;</span>)</span>
+<span id="c3-cb1-5"><a href="#c3-cb1-5" tabindex="-1"></a>completo <span class="ot">&lt;-</span> <span class="fu">scia_derive_classic</span>(modello,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c3-cb1-6"><a href="#c3-cb1-6" tabindex="-1"></a>localizzazione <span class="ot">&lt;-</span> <span class="fu">scia_localize_classic</span>(completo,osservato,</span>
+<span id="c3-cb1-7"><a href="#c3-cb1-7" tabindex="-1"></a>                                        <span class="at">weights=</span><span class="fu">c</span>(<span class="at">A=</span><span class="dv">10</span>,<span class="at">B=</span><span class="dv">1</span>),<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c3-cb1-8"><a href="#c3-cb1-8" tabindex="-1"></a>scelti <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">paste</span>(x<span class="sc">$</span>variables[x<span class="sc">$</span>details[[<span class="dv">1</span><span class="dt">L</span>]]<span class="sc">$</span>selected],<span class="at">collapse=</span><span class="st">&quot;, &quot;</span>)</span>
+<span id="c3-cb1-9"><a href="#c3-cb1-9" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">scelti</span>(localizzazione)<span class="sc">==</span><span class="st">&quot;B&quot;</span>)</span>
+<span id="c3-cb1-10"><a href="#c3-cb1-10" tabindex="-1"></a>localizzazione<span class="sc">$</span>diagnostics[,<span class="fu">c</span>(<span class="st">&quot;status&quot;</span>,<span class="st">&quot;cost&quot;</span>,<span class="st">&quot;fixity_level&quot;</span>)]</span>
+<span id="c3-cb1-11"><a href="#c3-cb1-11" tabindex="-1"></a><span class="co">#&gt;    status cost fixity_level</span></span>
+<span id="c3-cb1-12"><a href="#c3-cb1-12" tabindex="-1"></a><span class="co">#&gt; 1 optimal    1            0</span></span></code></pre></div>
+<p>Ora assegniamo a B una fissita’ maggiore. Il programma cerca prima
+una soluzione usando i campi con fissita’ piu’ bassa, poi ottimizza il
+costo fra le soluzioni consentite a quel livello.</p>
+<div class="sourceCode" id="c3-cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="c3-cb2-1"><a href="#c3-cb2-1" tabindex="-1"></a>schema_priorita <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(domini,<span class="at">fixity=</span><span class="fu">c</span>(<span class="at">A=</span><span class="dv">0</span><span class="dt">L</span>,<span class="at">B=</span><span class="dv">1</span><span class="dt">L</span>))</span>
+<span id="c3-cb2-2"><a href="#c3-cb2-2" tabindex="-1"></a>modello_priorita <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema_priorita,<span class="st">&quot;A(1) B(1)&quot;</span>)</span>
+<span id="c3-cb2-3"><a href="#c3-cb2-3" tabindex="-1"></a>completo_priorita <span class="ot">&lt;-</span> <span class="fu">scia_derive_classic</span>(modello_priorita,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c3-cb2-4"><a href="#c3-cb2-4" tabindex="-1"></a>protetto <span class="ot">&lt;-</span> <span class="fu">scia_localize_classic</span>(completo_priorita,osservato,</span>
+<span id="c3-cb2-5"><a href="#c3-cb2-5" tabindex="-1"></a>                                  <span class="at">weights=</span><span class="fu">c</span>(<span class="at">A=</span><span class="dv">10</span>,<span class="at">B=</span><span class="dv">1</span>),<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c3-cb2-6"><a href="#c3-cb2-6" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">scelti</span>(protetto)<span class="sc">==</span><span class="st">&quot;A&quot;</span>)</span>
+<span id="c3-cb2-7"><a href="#c3-cb2-7" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(</span>
+<span id="c3-cb2-8"><a href="#c3-cb2-8" tabindex="-1"></a>  <span class="at">configurazione=</span><span class="fu">c</span>(<span class="st">&quot;Soli costi&quot;</span>, <span class="st">&quot;B con fissita maggiore&quot;</span>),</span>
+<span id="c3-cb2-9"><a href="#c3-cb2-9" tabindex="-1"></a>  <span class="at">campo=</span><span class="fu">c</span>(<span class="fu">scelti</span>(localizzazione),<span class="fu">scelti</span>(protetto)),</span>
+<span id="c3-cb2-10"><a href="#c3-cb2-10" tabindex="-1"></a>  <span class="at">costo=</span><span class="fu">c</span>(localizzazione<span class="sc">$</span>diagnostics<span class="sc">$</span>cost,protetto<span class="sc">$</span>diagnostics<span class="sc">$</span>cost)</span>
+<span id="c3-cb2-11"><a href="#c3-cb2-11" tabindex="-1"></a>))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">configurazione</th>
+<th align="left">campo</th>
+<th align="right">costo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Soli costi</td>
+<td align="left">B</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left">B con fissita maggiore</td>
+<td align="left">A</td>
+<td align="right">10</td>
+</tr>
+</tbody>
+</table>
+<p>Il costo maggiore nella seconda riga rispetta una priorita’ esplicita
+dell’utente. Il certificato vale per quel problema, non per un problema
+alternativo privo della priorita’. Definire fissita’ e strati
+<strong>prima</strong> della derivazione; cambiando i campi modificabili
+occorre una preparazione coerente con i nuovi metadati.</p>
+<p>La fissita’ 9 impedisce ogni modifica del campo. Se un campo
+immutabile e’ fuori dominio, una correzione che lo mantenga fisso non
+puo’ risolvere quell’errore: controllare lo stato del record e le
+motivazioni diagnostiche.</p>
+</div>
+<div id="c3-copertura-esatta-e-greedy-storico" class="section level2">
+<h2>Copertura esatta e greedy storico</h2>
+<p>ReSCIA offre <code>exact_cover</code> come default e mantiene
+<code>legacy_greedy</code> per confronti con INSMIN/RANDU. Il greedy
+seleziona secondo coperture locali della matrice e non fornisce in
+generale un certificato di minimo. Il test seguente usa sei edit
+sintetici su nove variabili binarie.</p>
+<div class="sourceCode" id="c3-cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="c3-cb3-1"><a href="#c3-cb3-1" tabindex="-1"></a>nomi <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span>,<span class="st">&quot;B&quot;</span>,<span class="st">&quot;C&quot;</span>,<span class="st">&quot;D&quot;</span>,<span class="st">&quot;E&quot;</span>,<span class="st">&quot;U1&quot;</span>,<span class="st">&quot;U2&quot;</span>,<span class="st">&quot;U3&quot;</span>,<span class="st">&quot;U4&quot;</span>)</span>
+<span id="c3-cb3-2"><a href="#c3-cb3-2" tabindex="-1"></a>schema_test <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(<span class="fu">setNames</span>(<span class="fu">rep</span>(<span class="fu">list</span>(<span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>)),<span class="fu">length</span>(nomi)),nomi))</span>
+<span id="c3-cb3-3"><a href="#c3-cb3-3" tabindex="-1"></a>regole_test <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="c3-cb3-4"><a href="#c3-cb3-4" tabindex="-1"></a>  <span class="st">&quot;A(1) B(1) U1(1)&quot;</span>, <span class="st">&quot;A(1) B(1) U2(1)&quot;</span>,</span>
+<span id="c3-cb3-5"><a href="#c3-cb3-5" tabindex="-1"></a>  <span class="st">&quot;A(1) C(1) U3(1)&quot;</span>, <span class="st">&quot;A(1) C(1) U4(1)&quot;</span>,</span>
+<span id="c3-cb3-6"><a href="#c3-cb3-6" tabindex="-1"></a>  <span class="st">&quot;B(1) D(1)&quot;</span>, <span class="st">&quot;C(1) E(1)&quot;</span></span>
+<span id="c3-cb3-7"><a href="#c3-cb3-7" tabindex="-1"></a>)</span>
+<span id="c3-cb3-8"><a href="#c3-cb3-8" tabindex="-1"></a>modello_test <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema_test,regole_test)</span>
+<span id="c3-cb3-9"><a href="#c3-cb3-9" tabindex="-1"></a>completo_test <span class="ot">&lt;-</span> <span class="fu">scia_derive_classic</span>(modello_test,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c3-cb3-10"><a href="#c3-cb3-10" tabindex="-1"></a>record_test <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">setNames</span>(<span class="fu">rep</span>(<span class="fu">list</span>(<span class="st">&quot;1&quot;</span>),<span class="fu">length</span>(nomi)),nomi))</span>
+<span id="c3-cb3-11"><a href="#c3-cb3-11" tabindex="-1"></a>esatto <span class="ot">&lt;-</span> <span class="fu">scia_localize_classic</span>(completo_test,record_test,</span>
+<span id="c3-cb3-12"><a href="#c3-cb3-12" tabindex="-1"></a>                               <span class="at">algorithm=</span><span class="st">&quot;exact_cover&quot;</span>,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c3-cb3-13"><a href="#c3-cb3-13" tabindex="-1"></a>greedy <span class="ot">&lt;-</span> <span class="fu">scia_localize_classic</span>(completo_test,record_test,</span>
+<span id="c3-cb3-14"><a href="#c3-cb3-14" tabindex="-1"></a>                               <span class="at">algorithm=</span><span class="st">&quot;legacy_greedy&quot;</span>,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c3-cb3-15"><a href="#c3-cb3-15" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(</span>
+<span id="c3-cb3-16"><a href="#c3-cb3-16" tabindex="-1"></a>  <span class="at">algoritmo=</span><span class="fu">c</span>(<span class="st">&quot;exact_cover&quot;</span>,<span class="st">&quot;legacy_greedy&quot;</span>),</span>
+<span id="c3-cb3-17"><a href="#c3-cb3-17" tabindex="-1"></a>  <span class="at">campi=</span><span class="fu">c</span>(<span class="fu">scelti</span>(esatto),<span class="fu">scelti</span>(greedy)),</span>
+<span id="c3-cb3-18"><a href="#c3-cb3-18" tabindex="-1"></a>  <span class="at">costo=</span><span class="fu">c</span>(esatto<span class="sc">$</span>diagnostics<span class="sc">$</span>cost,greedy<span class="sc">$</span>diagnostics<span class="sc">$</span>cost),</span>
+<span id="c3-cb3-19"><a href="#c3-cb3-19" tabindex="-1"></a>  <span class="at">stato=</span><span class="fu">c</span>(esatto<span class="sc">$</span>diagnostics<span class="sc">$</span>status,greedy<span class="sc">$</span>diagnostics<span class="sc">$</span>status)</span>
+<span id="c3-cb3-20"><a href="#c3-cb3-20" tabindex="-1"></a>))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">algoritmo</th>
+<th align="left">campi</th>
+<th align="right">costo</th>
+<th align="left">stato</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">exact_cover</td>
+<td align="left">B, C</td>
+<td align="right">2</td>
+<td align="left">optimal</td>
+</tr>
+<tr class="even">
+<td align="left">legacy_greedy</td>
+<td align="left">A, C, B</td>
+<td align="right">3</td>
+<td align="left">feasible</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="c3-cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="c3-cb4-1"><a href="#c3-cb4-1" tabindex="-1"></a><span class="fu">stopifnot</span>(esatto<span class="sc">$</span>diagnostics<span class="sc">$</span>cost<span class="sc">==</span><span class="dv">2</span>,greedy<span class="sc">$</span>diagnostics<span class="sc">$</span>cost<span class="sc">==</span><span class="dv">3</span>)</span></code></pre></div>
+<p>Qui cambiare B e C basta a coprire tutti gli edit. Il greedy sceglie
+prima A, che figura in quattro edit, e poi richiede altri due campi. E’
+un esempio dimostrativo, non una misura delle prestazioni medie su
+indagini reali. Il confronto delle routine storiche su matrici identiche
+e’ documentato anche dalle 400 fixture sintetiche distribuite con il
+pacchetto.</p>
+</div>
+<div id="c3-donatori-strati-e-sequenza-di-imputazione" class="section level2">
+<h2>Donatori, strati e sequenza di imputazione</h2>
+<p>La copertura identifica i campi da correggere, non i valori da
+assegnare. La procedura classica tenta imputazione ristretta, allargata
+e sequenziale (manuale, pp. 54-56). In ristretta un donatore soddisfa le
+corrispondenze di classe sui campi invariati; nell’allargata si usa la
+regione compatibile; nella sequenziale si sceglie un campo alla volta da
+classi ammissibili.</p>
+<div class="sourceCode" id="c3-cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="c3-cb5-1"><a href="#c3-cb5-1" tabindex="-1"></a>schema_strati <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(</span>
+<span id="c3-cb5-2"><a href="#c3-cb5-2" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">GRUPPO=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;2&quot;</span>),<span class="at">A=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>),<span class="at">B=</span><span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>)),</span>
+<span id="c3-cb5-3"><a href="#c3-cb5-3" tabindex="-1"></a>  <span class="at">keys=</span><span class="st">&quot;GRUPPO&quot;</span></span>
+<span id="c3-cb5-4"><a href="#c3-cb5-4" tabindex="-1"></a>)</span>
+<span id="c3-cb5-5"><a href="#c3-cb5-5" tabindex="-1"></a>modello_strati <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema_strati,<span class="st">&quot;A(1) B(1)&quot;</span>)</span>
+<span id="c3-cb5-6"><a href="#c3-cb5-6" tabindex="-1"></a>dati_strati <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">GRUPPO=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;1&quot;</span>,<span class="st">&quot;2&quot;</span>,<span class="st">&quot;2&quot;</span>),</span>
+<span id="c3-cb5-7"><a href="#c3-cb5-7" tabindex="-1"></a>                          <span class="at">A=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>),<span class="at">B=</span><span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;1&quot;</span>,<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>))</span>
+<span id="c3-cb5-8"><a href="#c3-cb5-8" tabindex="-1"></a>corretto <span class="ot">&lt;-</span> <span class="fu">scia_run_classic</span>(modello_strati,dati_strati,</span>
+<span id="c3-cb5-9"><a href="#c3-cb5-9" tabindex="-1"></a>                             <span class="at">weights=</span><span class="fu">c</span>(<span class="at">A=</span><span class="dv">1</span>,<span class="at">B=</span><span class="dv">10</span>),<span class="at">workers=</span><span class="dv">1</span><span class="dt">L</span>,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c3-cb5-10"><a href="#c3-cb5-10" tabindex="-1"></a><span class="fu">stopifnot</span>(corretto<span class="sc">$</span>after<span class="sc">$</span>n_invalid<span class="sc">==</span><span class="dv">0</span><span class="dt">L</span>,</span>
+<span id="c3-cb5-11"><a href="#c3-cb5-11" tabindex="-1"></a>          <span class="fu">identical</span>(corretto<span class="sc">$</span>data<span class="sc">$</span>GRUPPO,dati_strati<span class="sc">$</span>GRUPPO))</span>
+<span id="c3-cb5-12"><a href="#c3-cb5-12" tabindex="-1"></a>corretto<span class="sc">$</span>diagnostics[,<span class="fu">c</span>(<span class="st">&quot;record&quot;</span>,<span class="st">&quot;imputation&quot;</span>,<span class="st">&quot;forced&quot;</span>,<span class="st">&quot;actual_changes&quot;</span>)]</span>
+<span id="c3-cb5-13"><a href="#c3-cb5-13" tabindex="-1"></a><span class="co">#&gt;   record imputation forced actual_changes</span></span>
+<span id="c3-cb5-14"><a href="#c3-cb5-14" tabindex="-1"></a><span class="co">#&gt; 1      1 restricted      0              1</span></span>
+<span id="c3-cb5-15"><a href="#c3-cb5-15" tabindex="-1"></a><span class="co">#&gt; 2      2  unchanged      0              0</span></span>
+<span id="c3-cb5-16"><a href="#c3-cb5-16" tabindex="-1"></a><span class="co">#&gt; 3      3 sequential      0              1</span></span>
+<span id="c3-cb5-17"><a href="#c3-cb5-17" tabindex="-1"></a><span class="co">#&gt; 4      4  unchanged      0              0</span></span></code></pre></div>
+<p>Le chiavi limitano il serbatoio allo strato del destinatario e sono
+immutabili. La disponibilita’ di un completamento logico non implica la
+disponibilita’ di un donatore adatto. Nel percorso sequenziale, un
+valore obbligato puo’ essere assegnato direttamente; altrimenti si tenta
+il donatore e quindi la forzatura secondo le frequenze di classe
+consentite.</p>
+<p><code>match</code> e <code>keys</code> hanno ruoli diversi. In
+particolare il matching sequenziale e’ implementato come preferenza con
+fallback; non equivale a imporre una chiave di strato aggiuntiva. Per
+vincoli inderogabili definire correttamente schema, strati ed edit e
+verificare gli esiti.</p>
+</div>
+<div id="c3-controllare-luso-dei-donatori-e-le-forzature" class="section level2">
+<h2>Controllare l’uso dei donatori e le forzature</h2>
+<p><code>max_donations</code> limita gli eventi di donazione per
+donatore, mentre <code>reservoir_size</code> limita il serbatoio
+considerato. Una sequenza di imputazioni puo’ utilizzare piu’ donazioni
+per record. Le strutture <code>donor_ids</code>,
+<code>donor_usage</code> e <code>forced_variables</code> consentono di
+ricostruire gli eventi.</p>
+<p>I dati di frequenza per la forzatura classica derivano dai record
+originali; i donatori sono record coerenti. Questo segue la distinzione
+del manuale fra il serbatoio degli esatti e <code>FREQUEN.dat</code>
+ottenuto nel check (pp. 52-56). Le modifiche esplicite a supporti o pesi
+marginali possono rendere impossibile un’imputazione altrimenti
+logicamente ammissibile.</p>
+<p>Il percorso <code>*_classic</code> non aggiunge una forzatura
+uniforme sull’intero dominio quando il supporto scelto non permette
+l’imputazione. Un fallimento rimane esplicito. L’obiettivo di preservare
+le distribuzioni non significa identita’ esatta delle distribuzioni
+prima e dopo ogni correzione.</p>
+</div>
+<div id="c3-riferimenti" class="section level2">
+<h2>Riferimenti</h2>
+<p>Istat (2004), <em>CONCORD V. 1.0</em>, par. 4.2.4.1-4.2.4.4,
+pp. 51-56. Consultare <code>help(&quot;scia_schema&quot;)</code>,
+<code>help(&quot;scia_localize_classic&quot;)</code> e
+<code>help(&quot;scia_impute_classic&quot;)</code> per i parametri
+implementati.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+
+
+</article><article id="chapter-4">
+
+
+
+
+<h1 class="title toc-ignore">04 - Partizioni, derivazione simbolica e
+lettura dei certificati</h1>
+
+
+
+
+<div id="c4-TOC">
+<ul>
+<li><a href="#c4-unesigenza-gia-riconosciuta-nel-manuale" id="c4-toc-unesigenza-gia-riconosciuta-nel-manuale">Un’esigenza gia’
+riconosciuta nel manuale</a></li>
+<li><a href="#c4-variabili-proprie-e-separatori" id="c4-toc-variabili-proprie-e-separatori">Variabili proprie e
+separatori</a></li>
+<li><a href="#c4-preparare-senza-modificare-dati" id="c4-toc-preparare-senza-modificare-dati">Preparare senza modificare
+dati</a></li>
+<li><a href="#c4-le-due-modalita-di-derivazione" id="c4-toc-le-due-modalita-di-derivazione">Le due modalita’ di
+derivazione</a></li>
+<li><a href="#c4-correggere-e-leggere-i-risultati" id="c4-toc-correggere-e-leggere-i-risultati">Correggere e leggere i
+risultati</a></li>
+<li><a href="#c4-risorse-checkpoint-e-ripresa" id="c4-toc-risorse-checkpoint-e-ripresa">Risorse, checkpoint e
+ripresa</a></li>
+<li><a href="#c4-il-caso-fl525-documentato" id="c4-toc-il-caso-fl525-documentato">Il caso FL525 documentato</a></li>
+<li><a href="#c4-riferimenti" id="c4-toc-riferimenti">Riferimenti</a></li>
+</ul>
+</div>
+
+<div id="c4-unesigenza-gia-riconosciuta-nel-manuale" class="section level2">
+<h2>Un’esigenza gia’ riconosciuta nel manuale</h2>
+<p>Il manuale CONCORD (cap. 1, p. 17; cap. 4, p. 34) riconosce che la
+derivazione puo’ diventare onerosa e richiama la suddivisione degli
+edit. Il partizionamento non nasce con ReSCIA. Questa implementazione
+aggiunge una preparazione verificata dei blocchi, supporti simbolici fra
+i separatori, cache e diagnosi esplicite del completamento.</p>
+<p>Per default <code>scia_run_classic()</code> tenta la derivazione
+globale e ricorre alle partizioni se la derivazione rimane incompleta.
+<code>start=&quot;partition&quot;</code> sceglie esplicitamente le partizioni
+dall’inizio. Questa vignetta usa l’avvio diretto per rendere visibili i
+suoi meccanismi su un caso piccolo.</p>
+</div>
+<div id="c4-variabili-proprie-e-separatori" class="section level2">
+<h2>Variabili proprie e separatori</h2>
+<p>Un blocco possiede campi che puo’ modificare e puo’ includere campi
+gia’ trattati, usati per collegarsi agli altri blocchi. Questi ultimi
+costituiscono il separatore in ingresso e vengono mantenuti ai valori
+gia’ accettati. Fissita’ assolute e strati sono mantenuti come parametri
+simbolici.</p>
+<p><code>target_size</code> limita le variabili <strong>proprie</strong>
+di un blocco; <code>max_bag_size</code> comprende anche quelle di
+collegamento. Il numero di blocchi e la loro dimensione totale sono
+risultati della pianificazione, non sinonimi di
+<code>target_size</code>.</p>
+</div>
+<div id="c4-preparare-senza-modificare-dati" class="section level2">
+<h2>Preparare senza modificare dati</h2>
+<div class="sourceCode" id="c4-cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="c4-cb1-1"><a href="#c4-cb1-1" tabindex="-1"></a>nomi <span class="ot">&lt;-</span> LETTERS[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]</span>
+<span id="c4-cb1-2"><a href="#c4-cb1-2" tabindex="-1"></a>schema <span class="ot">&lt;-</span> <span class="fu">scia_schema</span>(<span class="fu">setNames</span>(<span class="fu">rep</span>(<span class="fu">list</span>(<span class="fu">c</span>(<span class="st">&quot;0&quot;</span>,<span class="st">&quot;1&quot;</span>)),<span class="dv">6</span><span class="dt">L</span>),nomi))</span>
+<span id="c4-cb1-3"><a href="#c4-cb1-3" tabindex="-1"></a>regole <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;A(1) B(1)&quot;</span>,<span class="st">&quot;B(1) C(1)&quot;</span>,<span class="st">&quot;C(1) D(1)&quot;</span>,</span>
+<span id="c4-cb1-4"><a href="#c4-cb1-4" tabindex="-1"></a>             <span class="st">&quot;D(1) E(1)&quot;</span>,<span class="st">&quot;E(1) F(1)&quot;</span>)</span>
+<span id="c4-cb1-5"><a href="#c4-cb1-5" tabindex="-1"></a>modello <span class="ot">&lt;-</span> <span class="fu">scia_compile</span>(schema,regole)</span>
+<span id="c4-cb1-6"><a href="#c4-cb1-6" tabindex="-1"></a>controlli <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="c4-cb1-7"><a href="#c4-cb1-7" tabindex="-1"></a>  <span class="at">target_size=</span><span class="dv">2</span><span class="dt">L</span>,<span class="at">max_bag_size=</span><span class="dv">3</span><span class="dt">L</span>,<span class="at">single_only=</span><span class="cn">TRUE</span>,</span>
+<span id="c4-cb1-8"><a href="#c4-cb1-8" tabindex="-1"></a>  <span class="at">allow_reorder=</span><span class="cn">FALSE</span>,<span class="at">adaptive=</span><span class="cn">FALSE</span>,<span class="at">closure_scope=</span><span class="st">&quot;mutable&quot;</span>,</span>
+<span id="c4-cb1-9"><a href="#c4-cb1-9" tabindex="-1"></a>  <span class="at">derivation_time_limit=</span><span class="dv">20</span>,<span class="at">planning_time_limit=</span><span class="dv">120</span></span>
+<span id="c4-cb1-10"><a href="#c4-cb1-10" tabindex="-1"></a>)</span>
+<span id="c4-cb1-11"><a href="#c4-cb1-11" tabindex="-1"></a>preparazione <span class="ot">&lt;-</span> <span class="fu">scia_prepare_partitions</span>(modello,<span class="at">control=</span>controlli,</span>
+<span id="c4-cb1-12"><a href="#c4-cb1-12" tabindex="-1"></a>                                        <span class="at">workers=</span><span class="dv">1</span><span class="dt">L</span>,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c4-cb1-13"><a href="#c4-cb1-13" tabindex="-1"></a><span class="fu">stopifnot</span>(preparazione<span class="sc">$</span>status<span class="sc">==</span><span class="st">&quot;ready&quot;</span>,preparazione<span class="sc">$</span>separator_guards_complete)</span>
+<span id="c4-cb1-14"><a href="#c4-cb1-14" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(preparazione<span class="sc">$</span>plan<span class="sc">$</span>table[,<span class="fu">c</span>(<span class="st">&quot;partition&quot;</span>,<span class="st">&quot;owned&quot;</span>,<span class="st">&quot;bag_size&quot;</span>)])</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">partition</th>
+<th align="right">owned</th>
+<th align="right">bag_size</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">P01</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">P02</td>
+<td align="right">1</td>
+<td align="right">2</td>
+</tr>
+<tr class="odd">
+<td align="left">P03</td>
+<td align="right">1</td>
+<td align="right">2</td>
+</tr>
+<tr class="even">
+<td align="left">P04</td>
+<td align="right">2</td>
+<td align="right">3</td>
+</tr>
+</tbody>
+</table>
+<p><code>scia_prepare_partitions()</code> riceve il modello, non i
+valori corretti dei record. Prima di accettare il piano completa tutte
+le derivazioni richieste e propaga a ritroso i vincoli sui separatori.
+Il messaggio da un suffisso descrive quali valori del separatore
+consentono un completamento logico in quel suffisso. Non trasporta un
+costo futuro minimo ne’ garantisce l’esistenza di donatori
+compatibili.</p>
+<p>Un punteggio strutturale ordina le proposte; il punteggio non
+certifica che la derivazione terminera’. I piloti e le verifiche di
+completezza decidono se un piano e’ accettabile entro le risorse
+disponibili.</p>
+</div>
+<div id="c4-le-due-modalita-di-derivazione" class="section level2">
+<h2>Le due modalita’ di derivazione</h2>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Modalita’</th>
+<th>Variabili eliminate nella saturazione FH</th>
+<th>Certificato</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>full</code></td>
+<td>Tutte le variabili del blocco</td>
+<td>Chiusura completa del blocco</td>
+</tr>
+<tr class="even">
+<td><code>mutable</code></td>
+<td>Tutte quelle modificabili; condizioni sui fissi conservate</td>
+<td>Completezza sui modificabili sotto parametri simbolici</td>
+</tr>
+</tbody>
+</table>
+<p>In <code>mutable</code> il valore di un separatore non viene fissato
+ai dati osservati per generare il modello. Sono mantenute insieme le
+condizioni relative a tutti i suoi valori. Durante la correzione del
+singolo record il separatore assume il valore gia’ accettato nei blocchi
+precedenti.</p>
+<div class="sourceCode" id="c4-cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="c4-cb2-1"><a href="#c4-cb2-1" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">data.frame</span>(</span>
+<span id="c4-cb2-2"><a href="#c4-cb2-2" tabindex="-1"></a>  <span class="at">partizione=</span>preparazione<span class="sc">$</span>plan<span class="sc">$</span>table<span class="sc">$</span>partition,</span>
+<span id="c4-cb2-3"><a href="#c4-cb2-3" tabindex="-1"></a>  <span class="at">chiusura_full=</span><span class="fu">vapply</span>(preparazione<span class="sc">$</span>models,<span class="cf">function</span>(x)<span class="fu">isTRUE</span>(x<span class="sc">$</span>complete),<span class="fu">logical</span>(<span class="dv">1</span>)),</span>
+<span id="c4-cb2-4"><a href="#c4-cb2-4" tabindex="-1"></a>  <span class="at">completa_sui_modificabili=</span><span class="fu">vapply</span>(preparazione<span class="sc">$</span>models,</span>
+<span id="c4-cb2-5"><a href="#c4-cb2-5" tabindex="-1"></a>                                  <span class="cf">function</span>(x)<span class="fu">isTRUE</span>(x<span class="sc">$</span>mutable_derivation_complete),<span class="fu">logical</span>(<span class="dv">1</span>))</span>
+<span id="c4-cb2-6"><a href="#c4-cb2-6" tabindex="-1"></a>))</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="left">partizione</th>
+<th align="left">chiusura_full</th>
+<th align="left">completa_sui_modificabili</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">P01</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">P02</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="odd">
+<td align="left">P03</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+<tr class="even">
+<td align="left">P04</td>
+<td align="left">FALSE</td>
+<td align="left">TRUE</td>
+</tr>
+</tbody>
+</table>
+<p>I modelli <code>mutable</code> mantengono <code>complete=FALSE</code>
+e una certificazione separata per i campi modificabili. L’equivalenza
+con la copertura della chiusura full vale sotto i medesimi parametri
+fissi. Non si dichiara di aver calcolato una chiusura completa anche
+rispetto all’eliminazione di quei parametri.</p>
+<p>Se si rende modificabile un campo prima fisso, il certificato
+precedente non basta: occorre una derivazione coerente con la nuova
+fissita’. Il greedy, che conta gli edit della matrice, puo’ seguire
+traiettorie diverse su matrici logicamente equivalenti; l’equivalenza
+del problema esatto non e’ una promessa di identita’ delle traiettorie
+greedy.</p>
+</div>
+<div id="c4-correggere-e-leggere-i-risultati" class="section level2">
+<h2>Correggere e leggere i risultati</h2>
+<div class="sourceCode" id="c4-cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="c4-cb3-1"><a href="#c4-cb3-1" tabindex="-1"></a>dati <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">setNames</span>(<span class="fu">rep</span>(<span class="fu">list</span>(<span class="fu">c</span>(<span class="st">&quot;1&quot;</span>,<span class="st">&quot;0&quot;</span>)),<span class="dv">6</span><span class="dt">L</span>),nomi))</span>
+<span id="c4-cb3-2"><a href="#c4-cb3-2" tabindex="-1"></a>risultato <span class="ot">&lt;-</span> <span class="fu">scia_run_classic</span>(modello,dati,<span class="at">start=</span><span class="st">&quot;partition&quot;</span>,<span class="at">workers=</span><span class="dv">1</span><span class="dt">L</span>,</span>
+<span id="c4-cb3-3"><a href="#c4-cb3-3" tabindex="-1"></a>                             <span class="at">partition_control=</span>controlli,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c4-cb3-4"><a href="#c4-cb3-4" tabindex="-1"></a><span class="fu">stopifnot</span>(risultato<span class="sc">$</span>after<span class="sc">$</span>n_invalid<span class="sc">==</span><span class="dv">0</span><span class="dt">L</span>,</span>
+<span id="c4-cb3-5"><a href="#c4-cb3-5" tabindex="-1"></a>          <span class="sc">!</span>risultato<span class="sc">$</span>derivation_complete,</span>
+<span id="c4-cb3-6"><a href="#c4-cb3-6" tabindex="-1"></a>          risultato<span class="sc">$</span>all_partition_derivations_complete)</span>
+<span id="c4-cb3-7"><a href="#c4-cb3-7" tabindex="-1"></a><span class="fu">scia_report</span>(risultato)<span class="sc">$</span>summary</span>
+<span id="c4-cb3-8"><a href="#c4-cb3-8" tabindex="-1"></a><span class="co">#&gt;   records valid_before valid_after unresolved changed_cells certified_records</span></span>
+<span id="c4-cb3-9"><a href="#c4-cb3-9" tabindex="-1"></a><span class="co">#&gt; 1       2            1           2          0             3                 1</span></span>
+<span id="c4-cb3-10"><a href="#c4-cb3-10" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(risultato<span class="sc">$</span>diagnostics[,<span class="fu">c</span>(<span class="st">&quot;record&quot;</span>,<span class="st">&quot;status&quot;</span>,<span class="st">&quot;actual_changes&quot;</span>,</span>
+<span id="c4-cb3-11"><a href="#c4-cb3-11" tabindex="-1"></a>                                    <span class="st">&quot;local_cost_certified&quot;</span>,<span class="st">&quot;certified&quot;</span>)])</span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th align="right">record</th>
+<th align="left">status</th>
+<th align="right">actual_changes</th>
+<th align="left">local_cost_certified</th>
+<th align="left">certified</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">feasible</td>
+<td align="right">3</td>
+<td align="left">TRUE</td>
+<td align="left">FALSE</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="left">optimal</td>
+<td align="right">0</td>
+<td align="left">TRUE</td>
+<td align="left">TRUE</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="c4-cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="c4-cb4-1"><a href="#c4-cb4-1" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="sc">!</span><span class="fu">any</span>(risultato<span class="sc">$</span>diagnostics<span class="sc">$</span>certified[<span class="sc">!</span>risultato<span class="sc">$</span>before<span class="sc">$</span>valid]))</span></code></pre></div>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Campo</th>
+<th>Interpretazione</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>after$valid</code></td>
+<td>Il record finale rispetta domini ed edit</td>
+</tr>
+<tr class="even">
+<td><code>all_partition_derivations_complete</code></td>
+<td>Completezza pertinente di tutti i blocchi</td>
+</tr>
+<tr class="odd">
+<td><code>all_full_partition_derivations_complete</code></td>
+<td>Chiusura full di tutti i blocchi</td>
+</tr>
+<tr class="even">
+<td><code>separator_guards_complete</code></td>
+<td>Supporti simbolici completati</td>
+</tr>
+<tr class="odd">
+<td><code>actual_changes</code></td>
+<td>Numero di celle realmente cambiate</td>
+</tr>
+<tr class="even">
+<td><code>local_cost_certified</code></td>
+<td>Costi locali certificati sotto le scelte precedenti</td>
+</tr>
+<tr class="odd">
+<td><code>certified</code></td>
+<td>Certificato globale secondo i controlli previsti</td>
+</tr>
+</tbody>
+</table>
+<p>Un record gia’ coerente ha costo globale ottimo zero. Per un record
+corretto in partizioni dipendenti, gli ottimi locali condizionati non
+certificano la somma come ottimo globale. Un prefisso che lascia un
+completamento logico puo’ comunque condizionare il costo delle
+correzioni successive.</p>
+<p>Per richiedere un audit globale separato:</p>
+<div class="sourceCode" id="c4-cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="c4-cb5-1"><a href="#c4-cb5-1" tabindex="-1"></a>controlli<span class="sc">$</span>certify_global <span class="ot">&lt;-</span> <span class="cn">TRUE</span></span>
+<span id="c4-cb5-2"><a href="#c4-cb5-2" tabindex="-1"></a>audit <span class="ot">&lt;-</span> <span class="fu">scia_run_classic</span>(modello,dati,<span class="at">start=</span><span class="st">&quot;partition&quot;</span>,<span class="at">workers=</span><span class="dv">1</span><span class="dt">L</span>,</span>
+<span id="c4-cb5-3"><a href="#c4-cb5-3" tabindex="-1"></a>                          <span class="at">partition_control=</span>controlli,<span class="at">verbose=</span><span class="cn">FALSE</span>)</span>
+<span id="c4-cb5-4"><a href="#c4-cb5-4" tabindex="-1"></a>audit<span class="sc">$</span>diagnostics[,<span class="fu">c</span>(<span class="st">&quot;actual_cost&quot;</span>,<span class="st">&quot;global_optimal_cost&quot;</span>,<span class="st">&quot;certified&quot;</span>)]</span></code></pre></div>
+<p>L’audit non sostituisce la proposta gia’ ottenuta dalle partizioni.
+La certificazione dipende dall’esito dell’audit e dal confronto con il
+costo effettivo; puo’ rimanere indisponibile entro i limiti
+impostati.</p>
+</div>
+<div id="c4-risorse-checkpoint-e-ripresa" class="section level2">
+<h2>Risorse, checkpoint e ripresa</h2>
+<p>I tempi sono espressi in <strong>secondi</strong>. Il budget globale,
+quello della preparazione e quello di una derivazione locale hanno scopi
+diversi.</p>
+<div class="sourceCode" id="c4-cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="c4-cb6-1"><a href="#c4-cb6-1" tabindex="-1"></a>controlli<span class="sc">$</span>derivation_time_limit <span class="ot">&lt;-</span> <span class="dv">600</span></span>
+<span id="c4-cb6-2"><a href="#c4-cb6-2" tabindex="-1"></a>controlli<span class="sc">$</span>planning_time_limit <span class="ot">&lt;-</span> <span class="dv">1800</span></span>
+<span id="c4-cb6-3"><a href="#c4-cb6-3" tabindex="-1"></a>controlli<span class="sc">$</span>max_edits <span class="ot">&lt;-</span> <span class="dv">100000</span><span class="dt">L</span></span>
+<span id="c4-cb6-4"><a href="#c4-cb6-4" tabindex="-1"></a>controlli<span class="sc">$</span>max_created <span class="ot">&lt;-</span> <span class="dv">200000</span><span class="dt">L</span></span>
+<span id="c4-cb6-5"><a href="#c4-cb6-5" tabindex="-1"></a>controlli<span class="sc">$</span>cache_dir <span class="ot">&lt;-</span> <span class="st">&quot;D:/MIO_LAVORO/cache_ReSCIA&quot;</span></span>
+<span id="c4-cb6-6"><a href="#c4-cb6-6" tabindex="-1"></a>risultato <span class="ot">&lt;-</span> <span class="fu">scia_run_classic</span>(modello,dati,<span class="at">workers=</span><span class="dv">6</span><span class="dt">L</span>,</span>
+<span id="c4-cb6-7"><a href="#c4-cb6-7" tabindex="-1"></a>  <span class="at">derivation_time_limit=</span><span class="dv">600</span>,<span class="at">partition_control=</span>controlli,</span>
+<span id="c4-cb6-8"><a href="#c4-cb6-8" tabindex="-1"></a>  <span class="at">checkpoint=</span><span class="st">&quot;D:/MIO_LAVORO/checkpoint_ReSCIA.rds&quot;</span>)</span></code></pre></div>
+<p>I limiti sono cooperativi. Un arresto per risorse non dimostra che
+gli edit siano contraddittori. Se la preparazione non e’ verificata, il
+percorso classico restituisce lo stato incompleto senza avviare la
+correzione. Le cache distinguono domini, fissita’, scope e vincoli
+ricevuti. Per il cambio da RSCIA a ReSCIA usare cache e checkpoint
+nuovi.</p>
+</div>
+<div id="c4-il-caso-fl525-documentato" class="section level2">
+<h2>Il caso FL525 documentato</h2>
+<p>Il run Windows del 19 dicembre 2026, eseguito con <strong>RSCIA
+0.7.0</strong>, ha usato 75 variabili e 657 edit espliciti. Nove
+partizioni, con al massimo dieci variabili proprie e 34 totali, hanno
+corretto tutti i 13.774 record inizialmente incoerenti. Il dataset
+finale conta 30.000 record coerenti, 70.541 celle cambiate e zero
+irrisolti. I 16.226 gia’ validi restano invariati.</p>
+<p>Il controllo indipendente sui file esportati ha verificato tutti i
+domini e i 657 edit originali. La certificazione dei record corretti
+rimane locale condizionata; quelli gia’ validi sono ottimi globali a
+costo zero. Questi risultati sono storici e non sono una nuova
+esecuzione FL525 della versione di ReSCIA che contiene questa vignetta.
+Consultare <code>docs/VALIDATION.md</code> nel repository per
+provenienza e controlli del pacchetto.</p>
+</div>
+<div id="c4-riferimenti" class="section level2">
+<h2>Riferimenti</h2>
+<p>Istat (2004), <em>CONCORD V. 1.0</em>, pp. 17, 34 e 49-60, appendice
+metodologica. Dettagli dei parametri:
+<code>help(&quot;scia_prepare_partitions&quot;)</code> e
+<code>help(&quot;scia_run_classic&quot;)</code>. La distinzione fra certificati
+locali e globali e’ parte esplicita dell’interpretazione dei risultati
+ReSCIA.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+
+
+</article></main></body></html>

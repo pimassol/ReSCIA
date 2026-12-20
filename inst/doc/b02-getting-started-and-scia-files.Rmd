@@ -1,0 +1,163 @@
+---
+title: "EN02 - Getting started: a questionnaire filter and SCIA files"
+author: "Pierpaolo Massoli"
+date: "19 December 2026"
+lang: en
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{EN02 - Getting started: a questionnaire filter and SCIA files}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(ReSCIA)
+knitr::opts_chunk$set(collapse=TRUE, comment="#>")
+```
+
+## A small, readable questionnaire
+
+A filter determines whether a question must be answered:
+
+- FILTER=1: ANSWER is required and must have code 1 or 2;
+- FILTER=2: the question is skipped, so ANSWER must be blank.
+
+The filter is considered reliable and kept fixed. This is a six-record
+synthetic teaching example, separate from the FL525 case study. It follows
+the domain, completion and rule concepts in sections 4.1.1-4.1.3 of the
+CONCORD manual, pp. 35-43.
+
+## Define the model
+
+```{r model}
+schema <- scia_schema(
+  domains=list(FILTER=c("1","2"), ANSWER=c("1","2","")),
+  position=c(FILTER=1L, ANSWER=2L),
+  width=c(FILTER=1L, ANSWER=1L),
+  fixity=c(FILTER=9L)
+)
+rules <- c("FILTER(1) ANSWER()", "FILTER(2) ANSWER<)")
+model <- scia_compile(schema, rules)
+data <- data.frame(
+  FILTER=c("1","1","2","2","1","2"),
+  ANSWER=c("1","","","2","2",""),
+  stringsAsFactors=FALSE
+)
+```
+
+The two edits forbid a required question without an answer and a skipped
+question with an answer. Blank belongs to the domain because it is legitimate
+for a skipped question; the edits govern its contextual admissibility.
+ReSCIA normalises codes as strings. `NA` is normalised to blank, so its
+treatment depends on the domain and the edits.
+
+Positions and widths support fixed-width import and export. They can be
+omitted for models used only with R data frames. Fixity code 9 makes
+FILTER immutable. The names FILTER and ANSWER also satisfy the legacy
+export limit of six characters per variable name.
+
+## Check the data before correction
+
+```{r checking}
+before <- scia_check(model, data)
+knitr::kable(data.frame(record=seq_len(nrow(data)), data, valid=before$valid))
+stopifnot(before$n_valid==4L, before$n_invalid==2L)
+```
+
+Rows 2 and 4 are inconsistent. Checking reports violations without changing
+the data frame. Retain the original input for comparison with the result.
+
+## Run the classical workflow
+
+```{r correction}
+result <- scia_run_classic(
+  model, data, algorithm="exact_cover", workers=1L, verbose=FALSE
+)
+scia_report(result)$summary
+knitr::kable(data.frame(
+  record=seq_len(nrow(data)), FILTER=data$FILTER,
+  answer_before=data$ANSWER, answer_after=result$data$ANSWER,
+  valid_after=result$after$valid
+))
+stopifnot(result$after$n_invalid==0L,
+          identical(result$data$FILTER,data$FILTER),
+          scia_report(result)$summary$changed_cells==2L)
+```
+
+The function completes the required derivation, localises the fields and
+applies SCIA imputation. FILTER remains unchanged; only the answers in
+the two inconsistent records change. Initially valid records remain
+unchanged. Global derivation completes in this example, unlike conditional
+correction in dependent partitions.
+
+```{r diagnostics}
+result$diagnostics[,c("record","status","n_changed","actual_changes",
+                     "actual_cost","certified","imputation")]
+```
+
+`status` describes the localisation outcome. `actual_changes` and
+`actual_cost` describe the changes after imputation. `certified` requires
+the applicable certification conditions, beyond final consistency alone.
+`imputation` distinguishes restricted, enlarged, sequential and other
+supported outcomes.
+
+## Write and read SCIA project files
+
+The same model can be represented in historical project files. This example
+writes only to temporary directories and uses the synthetic data above.
+
+```{r legacy-files}
+input_directory <- tempfile("rescia_input_")
+scia_write_project(model, input_directory, data=data)
+sort(basename(list.files(input_directory)))
+project <- scia_read_project(input_directory)
+stopifnot(identical(scia_check(project$model,project$data)$valid,before$valid))
+
+output_directory <- tempfile("rescia_output_")
+scia_write_project(model, output_directory, data=data, result=result)
+sort(basename(list.files(output_directory)))
+```
+
+| File | Purpose |
+| --- | --- |
+| `VARDOM.dat` | Names, positions, widths and domains |
+| `REGOLE.dat` | Explicit edits |
+| `DATI.dat` | Original data |
+| `STRUTT.dat`, `LISTE.dat` | Lists, when used |
+| `VARFIX.dat` | Fixity priorities, keys and matching |
+| `PARM.dat`, `PESI.dat` | Parameters and adjustments, when present |
+| `ESATTI.dat`, `ERRATI.dat` | Initial valid/invalid classification |
+| `CORRETTI.dat`, `INCORRETTI.dat` | Outcomes for initially invalid records |
+| `DATI_CORRETTI.dat` | Complete final dataset |
+| `ReSCIA_DIAGNOSTICS.csv` | Per-record diagnostics |
+
+ReSCIA also exports RDS objects and per-variable change counts. Full
+interoperability with every internal binary file of historical CONCORD
+executables is outside the compatibility claim of this implementation.
+
+## Apply the workflow to your own data
+
+Replace the example paths with your input and output directories:
+
+```{r own-data, eval=FALSE, purl=FALSE}
+project <- scia_read_project("D:/MY_SCIA_PROJECT")
+result <- scia_run_classic(project, workers=6L,
+                          derivation_time_limit=600)
+scia_report(result)$summary
+scia_write_project(project$model, "D:/MY_RESCIA_OUTPUT",
+                   data=project$data, result=result)
+```
+
+Check that data, domains and rules describe the same questionnaire version.
+A plausible row count or a readable fixed-width layout does not establish
+that the files belong together. Final validation covers both domains and
+edits; the fourth vignette explains partition limits and certificates.
+
+## References
+
+Istat (2004), *CONCORD V. 1.0*, sections 4.1.1-4.1.3 (pp. 35-43) and
+4.2.2-4.2.4 (pp. 46-56). Function references:
+`help("scia_read_project")`, `help("scia_run_classic")` and
+`help("scia_report")`.

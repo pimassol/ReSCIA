@@ -1,0 +1,8 @@
+bibentry(
+  bibtype = "Manual",
+  title = "ReSCIA: An R-based evolution of SCIA for statistical data editing and imputation",
+  author = person("Pierpaolo", "Massoli", email = "pimassol@istat.it"),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/pimassol/ReSCIA"
+)

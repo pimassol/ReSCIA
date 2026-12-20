@@ -1,0 +1,149 @@
+---
+title: "01 - Da CONCORD-SCIA a ReSCIA: metodo, continuita e novita"
+author: "Pierpaolo Massoli"
+date: "19 dicembre 2026"
+lang: it
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{01 - Da CONCORD-SCIA a ReSCIA: metodo, continuita e novita}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(ReSCIA)
+knitr::opts_chunk$set(collapse=TRUE, comment="#>")
+options(width=90)
+```
+
+## Obiettivo e riferimenti
+
+Questa guida presenta ReSCIA a chi conosce CONCORD-SCIA e a chi incontra
+per la prima volta l'editing statistico. Il riferimento storico e' il manuale
+Istat **CONCORD V. 1.0: Controllo e correzione dei dati. Manuale utente e
+aspetti metodologici**, marzo 2004, a cura di Ercole Riccini Margarucci,
+con la collaborazione di Giulio Barcaroli.
+
+I rinvii indicano le pagine stampate del manuale. Le spiegazioni sono una
+rielaborazione per questa implementazione; schermate e testo del manuale
+non sono riprodotti nel pacchetto.
+
+CONCORD integra SCIA, GRANADA e RIDA (presentazione, pp. 6-7).
+ReSCIA sviluppa il percorso categorico Fellegi-Holt e l'imputazione SCIA;
+non implementa l'intera interfaccia grafica o tutti i moduli CONCORD.
+Il nome unisce *R evolved* e SCIA. Autore di ReSCIA: **Pierpaolo Massoli**.
+
+## Controllare, localizzare e imputare sono fasi diverse
+
+Un controllo stabilisce che un record e' incoerente con un insieme di regole.
+La violazione non identifica automaticamente quale risposta sia falsa.
+Se eta' e stato civile sono incompatibili, possono essere errati l'uno,
+l'altro o entrambi. La localizzazione sceglie i campi da modificare;
+l'imputazione assegna loro nuovi valori ammissibili.
+
+Il minimo cambiamento e' un criterio operativo sotto un modello di regole,
+fissita' e costi. Una soluzione coerente e ottima rispetto a quel criterio
+non identifica necessariamente il valore vero della risposta.
+Il manuale distingue questi problemi nel capitolo 1, pp. 14-18.
+
+| Fase del manuale | In ReSCIA | Risultato |
+| --- | --- | --- |
+| Variabili e domini, par. 4.1.1 | `scia_schema()` | Domini e metadati |
+| Liste e incompatibilita', par. 4.1.2-4.1.3 | `scia_compile()`, importatori SCIA | Modello di regole |
+| Controllo regole, par. 4.2.1 | Compilazione e semplificazione | Errori sintattici e ridondanze gestite |
+| Check dati, par. 4.2.2 | `scia_check()` | Validita' e violazioni |
+| Derivazione, par. 4.2.3 | `scia_derive_classic()` | Chiusura pertinente o stato incompleto |
+| Localizzazione | `scia_localize_classic()` | Campi selezionati, costo e stato |
+| Imputazione, par. 4.2.4 | `scia_impute_classic()` | Correzioni e diagnostica |
+| Intero percorso classico | `scia_run_classic()` | Risultato verificato |
+
+La compilazione controlla sintassi e codici e puo' semplificare le regole.
+La verifica della consistenza logica complessiva non si esaurisce nella
+sola sintassi: derivazione e controlli dei metadati possono far emergere
+contraddizioni ulteriori.
+
+## Domini, incompatibilita' e blank
+
+Il dominio elenca i codici ammissibili di un campo. Un edit di incompatibilita'
+descrive una combinazione **vietata**: tutte le sue condizioni devono essere
+vere perche' quel record lo violi. Le condizioni nello stesso edit sono in AND.
+
+```{r incompatibilita}
+schema <- scia_schema(list(A=c("0","1"), B=c("0","1"), C=c("0","1")))
+modello <- scia_compile(schema, c("A(1) B(1)", "A(0) C(1)"))
+dati <- data.frame(A=c("1","0","1"), B=c("1","0","0"), C=c("1","0","1"))
+scia_check(modello, dati)$valid
+```
+
+`A(1) B(1)` vieta A=1 insieme a B=1. Non e' un comando che assegna un valore.
+Per un campo che ammette il blank, il codice R e' `""`; nella sintassi delle
+regole `X()` seleziona il blank e `X<)` il suo complemento nel dominio.
+Un blank ammesso nel dominio puo' comunque essere vietato da un edit quando
+la domanda e' dovuta. La seconda vignetta mostra questa distinzione.
+
+Le liste OR e AND abbreviano la scrittura degli edit, come nel par. 4.1.2
+del manuale. Una lista OR espande la regola sui singoli membri; una lista AND
+riunisce le condizioni dei membri nello stesso edit. Gli importatori leggono
+`STRUTT.dat` e `LISTE.dat` secondo questa convenzione.
+
+## Perche' derivare prima di localizzare
+
+Nel record A=1, B=1, C=1, il primo edit e' violato e il secondo no.
+Cambiare soltanto A per far passare il primo attiva il secondo.
+Le due regole implicano che B=1 e C=1 non possono coesistere per alcun valore
+di A. La derivazione esplicita questa incompatibilita'.
+
+```{r derivazione}
+completo <- scia_derive_classic(modello, workers=1L, verbose=FALSE)
+stopifnot(completo$complete)
+completo$edits
+stopifnot(identical(scia_check(modello, dati)$valid,
+                    scia_check(completo, dati)$valid))
+localizzazione <- scia_localize_classic(completo, dati,
+                                       algorithm="exact_cover", verbose=FALSE)
+localizzazione$diagnostics[,c("record","status","cost","n_changed")]
+```
+
+La derivazione conserva il significato logico del sistema, ma rende espliciti
+i vincoli necessari alla copertura classica degli edit violati. La famiglia
+di funzioni `*_classic` richiede la completezza pertinente prima di correggere.
+Il manuale tratta questa sequenza ai par. 4.2.3-4.2.4, pp. 49-55.
+
+## Novita' specifiche del progetto ReSCIA
+
+Questa tabella distingue le estensioni dell'implementazione dalle componenti
+gia' presenti nel metodo storico. Non rivendica come nuovi in letteratura
+concetti gia' noti, come la copertura esatta o il partizionamento.
+
+| Componente | Continuita' con SCIA | Evoluzione in ReSCIA |
+| --- | --- | --- |
+| Metodo | Derivazione, localizzazione, imputazione | API R riproducibili e motore C++17 |
+| Localizzazione | Opzione INSMIN/RANDU `legacy_greedy` | `exact_cover` come default; costi positivi e stati espliciti |
+| Memoria | Insiemi di edit e classi di dominio | Strutture dinamiche e budget configurabili |
+| Derivazione | Eliminazione FH | Agenda, ripresa e derivatore di riferimento |
+| Grandi modelli | Partizioni gia' richiamate nel manuale, p. 34 | Pianificazione, verifiche e supporti simbolici fra blocchi |
+| Campi fissi | Fissita' e chiavi | Derivazione `mutable` con parametri fissi simbolici |
+| Esecuzione | Controlli e statistiche | Parallelismo sui record, checkpoint e cache |
+| Risultati | Coerenza finale | Distinzione fra validita', costo locale e certificato globale |
+| Verifica | Confronto con il comportamento storico | Fixture sintetiche, oracoli esaustivi e regressioni |
+
+Il manuale documenta limiti di capacita' e arresti delle matrici (pp. 59-60).
+ReSCIA espone limiti di risorse modificabili: questo evita alcune capacita'
+fisse dell'implementazione storica, ma non garantisce che una chiusura grande
+termini entro un tempo o una memoria prefissati.
+
+La quarta vignetta chiarisce la modalita' `mutable` e il significato dei
+certificati quando le partizioni dipendono fra loro. La terza distingue i
+costi di localizzazione dai pesi delle distribuzioni di imputazione.
+
+## Riferimenti
+
+- Istat (2004), *CONCORD V. 1.0. Controllo e correzione dei dati. Manuale
+  utente e aspetti metodologici*, capp. 1 e 4, appendice pp. 135-145.
+- Fellegi, I. P. e Holt, D. (1976), *A systematic approach to automatic edit
+  and imputation*, JASA 71(353), 17-35.
+- La documentazione del pacchetto: `help("scia_run_classic")` e
+  `citation("ReSCIA")`.

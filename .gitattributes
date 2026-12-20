@@ -1,0 +1,9 @@
+* text=auto
+*.R text eol=lf
+*.Rd text eol=lf
+*.cpp text eol=lf
+*.h text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.rds binary

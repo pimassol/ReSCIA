@@ -1,0 +1,18 @@
+{
+  "environment": "PowerShell 7.7.1 on Linux",
+  "mode": "Mock GitHub CLI and real Git with local bare remote; no live GitHub repository was created",
+  "checks": {
+    "create_private_push_verify_make_public": "passed",
+    "rerun_existing_repository": "passed",
+    "failed_push_keeps_repository_private": "passed",
+    "wrong_account_stops_before_repository_creation": "passed",
+    "different_origin_stops_before_publication": "passed",
+    "bootstrap_archive_extraction_and_paths_with_spaces": "passed"
+  },
+  "entry_point": "PUBBLICA_RESCIA_GITHUB_0.7.3.ps1",
+  "package_version": "0.7.3",
+  "vignette_counts": {
+    "en": 4,
+    "it": 4
+  }
+}

@@ -1,0 +1,15 @@
+^\.git$
+^\.github$
+^\.gitignore$
+^\.gitattributes$
+^\.Rproj\.user$
+^ReSCIA\.Rproj$
+^README_IT\.md$
+^CITATION\.cff$
+^docs$
+^tools$
+^GITHUB_SETUP_IT\.md$
+^CONTRIBUTING\.md$
+^build$
+^.*\.tar\.gz$
+^.*\.Rcheck$

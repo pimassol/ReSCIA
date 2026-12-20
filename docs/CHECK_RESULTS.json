@@ -1,0 +1,48 @@
+{
+  "package": "ReSCIA",
+  "version": "0.7.3",
+  "date": "2026-12-19",
+  "source_package": "RSCIA 0.7.0",
+  "environment": "Debian GNU/Linux 13; R 4.5.0; g++ 14.2.0; C++17",
+  "R_CMD_check": {
+    "status": "OK",
+    "errors": 0,
+    "warnings": 0,
+    "notes": 0
+  },
+  "optional_packages_unavailable": [
+    "highs",
+    "lpSolve",
+    "Matrix"
+  ],
+  "checks": {
+    "adaptive": 1564,
+    "classical": 2918,
+    "conditional_compatibility": 891,
+    "fortran_fixture": 400,
+    "hierarchy": 120,
+    "parallel": 237,
+    "general": 564,
+    "symbolic_equivalence": 8255
+  },
+  "total_checks": 14949,
+  "remote_CI_executed": false,
+  "case_study_rerun_under_new_package": false,
+  "implementation_comparison": {
+    "implementation_files_checked": 23,
+    "all_changes_are_package_name_substitutions": true,
+    "fixture_sha256": "ffe12d2c1c0349d22c3805c483d01f419ebc9ca87801198a9c69c06591412c1b"
+  },
+  "vignettes": {
+    "count": 8,
+    "languages": {
+      "en": 4,
+      "it": 4
+    },
+    "all_examples_executed": true,
+    "R_CMD_check_rebuild": "passed",
+    "installed_vignette_index": "eight guides found",
+    "italian_source_text_preserved": true
+  },
+  "publication_helper": "See PUBLICATION_CHECKS.json for offline CLI simulation"
+}

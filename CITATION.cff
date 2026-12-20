@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite ReSCIA and its methodological references."
+type: software
+title: "ReSCIA: An R-based evolution of SCIA for statistical data editing and imputation"
+authors:
+  - family-names: Massoli
+    given-names: Pierpaolo
+    email: pimassol@istat.it
+version: 0.7.3
+date-released: 2026-12-19
+license: GPL-3.0-or-later
+repository-code: "https://github.com/pimassol/ReSCIA"
+url: "https://github.com/pimassol/ReSCIA"
+keywords:
+  - statistical-data-editing
+  - imputation
+  - Fellegi-Holt
+  - official-statistics
+  - R

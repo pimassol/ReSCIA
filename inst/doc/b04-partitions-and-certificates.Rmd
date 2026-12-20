@@ -1,0 +1,192 @@
+---
+title: "EN04 - Partitions, symbolic derivation and certificate interpretation"
+author: "Pierpaolo Massoli"
+date: "19 December 2026"
+lang: en
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{EN04 - Partitions, symbolic derivation and certificate interpretation}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(ReSCIA)
+knitr::opts_chunk$set(collapse=TRUE, comment="#>")
+```
+
+## A need already recognised in the manual
+
+The CONCORD manual (chapter 1, p. 17; chapter 4, p. 34) recognises that
+derivation can be demanding and discusses splitting the edit set.
+Partitioning predates ReSCIA. This implementation adds verified block
+preparation, symbolic support between separators, caches and explicit
+completion diagnostics.
+
+By default, `scia_run_classic()` attempts global derivation and falls back
+to partitions if derivation remains incomplete. `start="partition"`
+explicitly selects direct partition preparation. This vignette uses that
+option to expose the mechanisms on a small example.
+
+## Owned fields and separators
+
+A block owns fields it can change and may include fields already treated
+in previous blocks. These connecting fields form its incoming separator
+and retain their previously accepted values. Absolute fixity fields and
+stratum keys are retained as symbolic parameters.
+
+`target_size` limits **owned** fields per block; `max_bag_size` includes
+connecting fields as well. The number of blocks and their total sizes
+are planning outcomes, rather than synonyms for `target_size`.
+
+## Prepare partitions without changing records
+
+```{r preparation}
+field_names <- LETTERS[1:6]
+schema <- scia_schema(setNames(rep(list(c("0","1")),6L),field_names))
+rules <- c("A(1) B(1)","B(1) C(1)","C(1) D(1)",
+            "D(1) E(1)","E(1) F(1)")
+model <- scia_compile(schema,rules)
+controls <- list(
+  target_size=2L,max_bag_size=3L,single_only=TRUE,
+  allow_reorder=FALSE,adaptive=FALSE,closure_scope="mutable",
+  derivation_time_limit=20,planning_time_limit=120
+)
+preparation <- scia_prepare_partitions(model,control=controls,
+                                       workers=1L,verbose=FALSE)
+stopifnot(preparation$status=="ready",preparation$separator_guards_complete)
+knitr::kable(preparation$plan$table[,c("partition","owned","bag_size")])
+```
+
+`scia_prepare_partitions()` receives the model, rather than corrected record
+values. Before accepting a plan, it completes the required derivations and
+propagates separator constraints backwards. A message from a suffix
+describes separator values that permit a logical completion in that suffix.
+It carries no minimum future change cost and does not guarantee compatible
+donor availability.
+
+A structural score ranks proposals; the score does not certify that
+derivation will finish. Pilots and completeness checks determine whether
+a plan can be accepted within the available resources.
+
+## Two derivation scopes
+
+| Scope | Fields eliminated during FH saturation | Certificate |
+| --- | --- | --- |
+| `full` | All fields in the block | Full block closure |
+| `mutable` | Every mutable field; fixed-field conditions retained | Mutable-field completeness under symbolic parameters |
+
+With `mutable`, separator values are not fixed to observed data to generate
+the model. Conditions for all their possible values are retained together.
+During correction of a particular record, a separator takes the value
+accepted in previous blocks.
+
+```{r completeness}
+knitr::kable(data.frame(
+  partition=preparation$plan$table$partition,
+  full_closure=vapply(preparation$models,function(x)isTRUE(x$complete),logical(1)),
+  mutable_complete=vapply(preparation$models,
+                          function(x)isTRUE(x$mutable_derivation_complete),logical(1))
+))
+```
+
+`mutable` models retain `complete=FALSE` and provide separate mutable-field
+certification. Equivalence with the covering problem of full closure holds
+under the same fixed parameters. Full closure including elimination of
+those parameters is not claimed.
+
+Making a previously fixed field mutable invalidates the earlier certificate:
+derivation must be consistent with the new fixity policy. Greedy selection
+counts edits in the particular matrix and may follow different trajectories
+on logically equivalent matrices. Equivalence of the exact problem does
+not assert identical greedy trajectories.
+
+## Correct the data and inspect the results
+
+```{r correction}
+data <- as.data.frame(setNames(rep(list(c("1","0")),6L),field_names))
+result <- scia_run_classic(model,data,start="partition",workers=1L,
+                           partition_control=controls,verbose=FALSE)
+stopifnot(result$after$n_invalid==0L,
+          !result$derivation_complete,
+          result$all_partition_derivations_complete)
+scia_report(result)$summary
+knitr::kable(result$diagnostics[,c("record","status","actual_changes",
+                                 "local_cost_certified","certified")])
+stopifnot(!any(result$diagnostics$certified[!result$before$valid]))
+```
+
+| Field | Interpretation |
+| --- | --- |
+| `after$valid` | Final record satisfies domains and edits |
+| `all_partition_derivations_complete` | Relevant completeness of every block |
+| `all_full_partition_derivations_complete` | Full closure of every block |
+| `separator_guards_complete` | Symbolic support preparation completed |
+| `actual_changes` | Number of cells actually changed |
+| `local_cost_certified` | Local costs certified under preceding choices |
+| `certified` | Global certification under the applicable checks |
+
+An initially valid record has globally optimal cost zero. For a record
+corrected through dependent partitions, conditional local optima do not
+certify their sum as a global optimum. A prefix that leaves a logical
+completion can still influence the cost of later corrections.
+
+Request a separate global audit as follows:
+
+```{r optional-audit, eval=FALSE, purl=FALSE}
+controls$certify_global <- TRUE
+audit <- scia_run_classic(model,data,start="partition",workers=1L,
+                          partition_control=controls,verbose=FALSE)
+audit$diagnostics[,c("actual_cost","global_optimal_cost","certified")]
+```
+
+The audit does not replace the partition correction proposal. Certification
+depends on the audit outcome and its comparison with actual cost; it can
+remain unavailable within the configured limits.
+
+## Resources, checkpoints and resumption
+
+Time limits use **seconds**. Global derivation, partition preparation and
+individual local derivation budgets have different roles.
+
+```{r resources, eval=FALSE, purl=FALSE}
+controls$derivation_time_limit <- 600
+controls$planning_time_limit <- 1800
+controls$max_edits <- 100000L
+controls$max_created <- 200000L
+controls$cache_dir <- "D:/MY_WORK/cache_ReSCIA"
+result <- scia_run_classic(model,data,workers=6L,
+  derivation_time_limit=600,partition_control=controls,
+  checkpoint="D:/MY_WORK/checkpoint_ReSCIA.rds")
+```
+
+Limits are cooperative. A resource-limited outcome does not prove that the
+edits are contradictory. If preparation is not verified, the classical
+workflow returns an incomplete state without starting correction.
+Caches distinguish domains, fixity, scope and received constraints.
+Use new caches and checkpoints when moving from RSCIA to ReSCIA.
+
+## The documented FL525 case study
+
+The Windows run of 19 December 2026, performed with **RSCIA 0.7.0**, used
+75 variables and 657 explicit edits. Nine partitions, with at most ten
+owned and 34 total fields, corrected all 13,774 initially inconsistent
+records. The final dataset contains 30,000 valid records, 70,541 changed
+cells and zero unresolved records. All 16,226 initially valid records
+remain unchanged.
+
+An independent check of the exported files evaluated every domain and all
+657 original explicit edits. Corrected records retain conditional local
+certification; initially valid records are globally optimal at zero cost.
+These are historical results, rather than a new FL525 run of the ReSCIA
+version containing this vignette. See `docs/VALIDATION.md` in the repository
+for provenance and package checks.
+
+## References
+
+Istat (2004), *CONCORD V. 1.0*, pp. 17, 34 and 49-60, methodological appendix.
+Parameter references: `help("scia_prepare_partitions")` and
+`help("scia_run_classic")`. Distinguishing local and global certificates is
+an explicit part of interpreting ReSCIA results.

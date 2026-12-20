@@ -1,0 +1,148 @@
+---
+title: "EN01 - From CONCORD-SCIA to ReSCIA: methods, continuity and new features"
+author: "Pierpaolo Massoli"
+date: "19 December 2026"
+lang: en
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{EN01 - From CONCORD-SCIA to ReSCIA: methods, continuity and new features}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(ReSCIA)
+knitr::opts_chunk$set(collapse=TRUE, comment="#>")
+options(width=90)
+```
+
+## Purpose and historical reference
+
+This guide introduces ReSCIA both to CONCORD-SCIA users and to readers new
+to statistical data editing. Its historical reference is the Istat manual
+**CONCORD V. 1.0: Controllo e correzione dei dati. Manuale utente e aspetti
+metodologici**, March 2004, edited by Ercole Riccini Margarucci with the
+collaboration of Giulio Barcaroli.
+
+Page references use the manual's printed page numbers. The explanations
+have been written for this implementation; the package does not reproduce
+the manual's screenshots or text.
+
+CONCORD integrates SCIA, GRANADA and RIDA (manual introduction, pp. 6-7).
+ReSCIA develops the categorical Fellegi-Holt workflow and SCIA imputation;
+its scope does not include the entire CONCORD graphical interface or every
+CONCORD module. The name combines *R evolved* and SCIA. The author of
+ReSCIA is **Pierpaolo Massoli**.
+
+## Checking, localisation and imputation are distinct stages
+
+A check determines whether a record conflicts with a set of rules.
+A failed rule does not automatically identify the false response. If age
+and marital status are incompatible, either field, or both, may be wrong.
+Localisation selects fields to change; imputation assigns admissible
+replacement values to those fields.
+
+Minimum change is an operational criterion under specified rules, fixity
+priorities and costs. A consistent solution that is optimal for that
+criterion need not recover the true response. Chapter 1 of the manual
+discusses these distinctions on pp. 14-18.
+
+| Stage in the manual | ReSCIA interface | Result |
+| --- | --- | --- |
+| Variables and domains, section 4.1.1 | `scia_schema()` | Domains and metadata |
+| Lists and incompatibilities, sections 4.1.2-4.1.3 | `scia_compile()`, SCIA import functions | Rule model |
+| Rule checking, section 4.2.1 | Compilation and simplification | Syntax checking and redundancy handling |
+| Data checking, section 4.2.2 | `scia_check()` | Validity and violations |
+| Derivation, section 4.2.3 | `scia_derive_classic()` | Relevant closure or an incomplete status |
+| Localisation | `scia_localize_classic()` | Selected fields, cost and status |
+| Imputation, section 4.2.4 | `scia_impute_classic()` | Corrections and diagnostics |
+| Complete classical workflow | `scia_run_classic()` | Verified result |
+
+Compilation checks syntax and codes and can simplify rules. Overall logical
+consistency requires more than syntax checking: derivation and metadata
+audits can reveal additional contradictions.
+
+## Domains, incompatibility edits and blanks
+
+A domain lists the admissible codes of a field. An incompatibility edit
+describes a **forbidden** combination: a record violates the edit when
+every condition in it holds. Conditions within one edit are joined by AND.
+
+```{r incompatibilities}
+schema <- scia_schema(list(A=c("0","1"), B=c("0","1"), C=c("0","1")))
+model <- scia_compile(schema, c("A(1) B(1)", "A(0) C(1)"))
+data <- data.frame(A=c("1","0","1"), B=c("1","0","0"), C=c("1","0","1"))
+scia_check(model, data)$valid
+```
+
+`A(1) B(1)` forbids A=1 together with B=1; it is not an assignment command.
+For a field whose domain includes a blank, its R code is `""`. In rule
+syntax, `X()` selects the blank and `X<)` selects its complement within
+the domain. A blank included in a domain can still be forbidden by an edit
+when a question must be answered. The second vignette demonstrates this.
+
+OR and AND lists abbreviate rule specification, as in section 4.1.2 of the
+manual. An OR list expands an edit over individual members; an AND list
+combines the member conditions within one edit. The import functions read
+`STRUTT.dat` and `LISTE.dat` using this convention.
+
+## Why derivation precedes localisation
+
+For the record A=1, B=1, C=1, the first edit fails and the second passes.
+Changing only A to satisfy the first edit activates the second one.
+Together, the rules imply that B=1 and C=1 cannot coexist for any value
+of A. Derivation makes this implied incompatibility explicit.
+
+```{r derivation}
+complete <- scia_derive_classic(model, workers=1L, verbose=FALSE)
+stopifnot(complete$complete)
+complete$edits
+stopifnot(identical(scia_check(model, data)$valid,
+                    scia_check(complete, data)$valid))
+localization <- scia_localize_classic(complete, data,
+                                      algorithm="exact_cover", verbose=FALSE)
+localization$diagnostics[,c("record","status","cost","n_changed")]
+```
+
+Derivation preserves the logical meaning of the system while making explicit
+the constraints needed for classical covering of failed edits. The
+`*_classic` functions require the relevant completeness before editing.
+The manual describes this sequence in sections 4.2.3-4.2.4, pp. 49-55.
+
+## Features added by the ReSCIA project
+
+The table distinguishes implementation extensions from components already
+present in the historical method. Established concepts, such as exact
+covering and partitioning, are not presented as new research discoveries.
+
+| Component | Continuity with SCIA | ReSCIA extension |
+| --- | --- | --- |
+| Method | Derivation, localisation and imputation | Reproducible R APIs and a C++17 engine |
+| Localisation | INSMIN/RANDU option `legacy_greedy` | Default `exact_cover`, positive costs and explicit statuses |
+| Memory | Edit sets and domain classes | Dynamic storage and configurable resource budgets |
+| Derivation | FH elimination | Agenda, resumption and a reference derivator |
+| Large models | Partitioning already discussed in the manual, p. 34 | Planning, verification and symbolic support between blocks |
+| Fixed fields | Fixity priorities and keys | `mutable` derivation with symbolic fixed parameters |
+| Execution | Checks and statistics | Parallel record processing, checkpoints and caches |
+| Results | Final consistency | Separate validity, local cost and global certificate diagnostics |
+| Verification | Comparison with historical behaviour | Synthetic fixtures, exhaustive oracles and regressions |
+
+The manual documents capacity limits and matrix-related failures on
+pp. 59-60. ReSCIA exposes configurable resource limits. This removes some
+fixed capacities of the historical implementation, but does not guarantee
+that a large closure will finish within a specified time or memory budget.
+
+The fourth vignette explains `mutable` derivation and certificates under
+dependent partitions. The third distinguishes localisation costs from
+weights used in imputation distributions.
+
+## References
+
+- Istat (2004), *CONCORD V. 1.0. Controllo e correzione dei dati. Manuale
+  utente e aspetti metodologici*, chapters 1 and 4, appendix pp. 135-145.
+- Fellegi, I. P. and Holt, D. (1976), *A systematic approach to automatic
+  edit and imputation*, JASA 71(353), 17-35.
+- Package documentation: `help("scia_run_classic")` and `citation("ReSCIA")`.

@@ -1,0 +1,179 @@
+---
+title: "03 - Fissita, costi e imputazione: scelte dell'utente e novita di ReSCIA"
+author: "Pierpaolo Massoli"
+date: "19 dicembre 2026"
+lang: it
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{03 - Fissita, costi e imputazione: scelte dell'utente e novita di ReSCIA}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+library(ReSCIA)
+knitr::opts_chunk$set(collapse=TRUE, comment="#>")
+```
+
+## Tre significati diversi da tenere distinti
+
+Il manuale CONCORD distingue la fissita' delle variabili (par. 4.2.4.1,
+pp. 51-52) dai pesi delle distribuzioni per l'imputazione (par. 4.2.4.2,
+p. 53). ReSCIA espone anche costi positivi di cambiamento nella copertura
+esatta. Questi strumenti agiscono in punti diversi del procedimento.
+
+| Parametro | Che cosa controlla | Riferimento |
+| --- | --- | --- |
+| `fixity` nello schema | Priorita' dei campi; 9 significa immutabile | `VARFIX.dat` |
+| `weights` | Costo dei cambiamenti nel livello di fissita' ammissibile | Localizzazione esatta |
+| `keys` | Strato dei donatori; campi resi immutabili | Chiavi in `VARFIX.dat` |
+| `match` | Corrispondenza donatore/destinatario nella selezione | Metadati di matching |
+| `marginal` | Campi da imputare mediante frequenze marginali | Imputazione sequenziale |
+| `marginal_weights`, `pesi_adjustments` | Supporto e masse per la forzatura | Distribuzioni e `PESI.dat` |
+
+**I pesi di `PESI.dat` non sono i costi `weights` della localizzazione.**
+I primi cambiano la distribuzione dei valori da imputare; i secondi
+cambiano il costo della scelta di quali campi modificare.
+
+## Un cambiamento economico e una variabile affidabile
+
+Consideriamo l'incompatibilita' A=1 insieme a B=1. Senza priorita' diverse,
+si preferisce cambiare il campo con il costo minore.
+
+```{r costi}
+domini <- list(A=c("0","1"), B=c("0","1"))
+osservato <- data.frame(A="1", B="1")
+schema <- scia_schema(domini)
+modello <- scia_compile(schema,"A(1) B(1)")
+completo <- scia_derive_classic(modello,verbose=FALSE)
+localizzazione <- scia_localize_classic(completo,osservato,
+                                        weights=c(A=10,B=1),verbose=FALSE)
+scelti <- function(x) paste(x$variables[x$details[[1L]]$selected],collapse=", ")
+stopifnot(scelti(localizzazione)=="B")
+localizzazione$diagnostics[,c("status","cost","fixity_level")]
+```
+
+Ora assegniamo a B una fissita' maggiore. Il programma cerca prima una
+soluzione usando i campi con fissita' piu' bassa, poi ottimizza il costo
+fra le soluzioni consentite a quel livello.
+
+```{r priorita}
+schema_priorita <- scia_schema(domini,fixity=c(A=0L,B=1L))
+modello_priorita <- scia_compile(schema_priorita,"A(1) B(1)")
+completo_priorita <- scia_derive_classic(modello_priorita,verbose=FALSE)
+protetto <- scia_localize_classic(completo_priorita,osservato,
+                                  weights=c(A=10,B=1),verbose=FALSE)
+stopifnot(scelti(protetto)=="A")
+knitr::kable(data.frame(
+  configurazione=c("Soli costi", "B con fissita maggiore"),
+  campo=c(scelti(localizzazione),scelti(protetto)),
+  costo=c(localizzazione$diagnostics$cost,protetto$diagnostics$cost)
+))
+```
+
+Il costo maggiore nella seconda riga rispetta una priorita' esplicita
+dell'utente. Il certificato vale per quel problema, non per un problema
+alternativo privo della priorita'. Definire fissita' e strati **prima**
+della derivazione; cambiando i campi modificabili occorre una preparazione
+coerente con i nuovi metadati.
+
+La fissita' 9 impedisce ogni modifica del campo. Se un campo immutabile e'
+fuori dominio, una correzione che lo mantenga fisso non puo' risolvere
+quell'errore: controllare lo stato del record e le motivazioni diagnostiche.
+
+## Copertura esatta e greedy storico
+
+ReSCIA offre `exact_cover` come default e mantiene `legacy_greedy` per
+confronti con INSMIN/RANDU. Il greedy seleziona secondo coperture locali
+della matrice e non fornisce in generale un certificato di minimo.
+Il test seguente usa sei edit sintetici su nove variabili binarie.
+
+```{r greedy-ed-esatto}
+nomi <- c("A","B","C","D","E","U1","U2","U3","U4")
+schema_test <- scia_schema(setNames(rep(list(c("0","1")),length(nomi)),nomi))
+regole_test <- c(
+  "A(1) B(1) U1(1)", "A(1) B(1) U2(1)",
+  "A(1) C(1) U3(1)", "A(1) C(1) U4(1)",
+  "B(1) D(1)", "C(1) E(1)"
+)
+modello_test <- scia_compile(schema_test,regole_test)
+completo_test <- scia_derive_classic(modello_test,verbose=FALSE)
+record_test <- as.data.frame(setNames(rep(list("1"),length(nomi)),nomi))
+esatto <- scia_localize_classic(completo_test,record_test,
+                               algorithm="exact_cover",verbose=FALSE)
+greedy <- scia_localize_classic(completo_test,record_test,
+                               algorithm="legacy_greedy",verbose=FALSE)
+knitr::kable(data.frame(
+  algoritmo=c("exact_cover","legacy_greedy"),
+  campi=c(scelti(esatto),scelti(greedy)),
+  costo=c(esatto$diagnostics$cost,greedy$diagnostics$cost),
+  stato=c(esatto$diagnostics$status,greedy$diagnostics$status)
+))
+stopifnot(esatto$diagnostics$cost==2,greedy$diagnostics$cost==3)
+```
+
+Qui cambiare B e C basta a coprire tutti gli edit. Il greedy sceglie prima
+A, che figura in quattro edit, e poi richiede altri due campi. E' un esempio
+dimostrativo, non una misura delle prestazioni medie su indagini reali.
+Il confronto delle routine storiche su matrici identiche e' documentato
+anche dalle 400 fixture sintetiche distribuite con il pacchetto.
+
+## Donatori, strati e sequenza di imputazione
+
+La copertura identifica i campi da correggere, non i valori da assegnare.
+La procedura classica tenta imputazione ristretta, allargata e sequenziale
+(manuale, pp. 54-56). In ristretta un donatore soddisfa le corrispondenze
+di classe sui campi invariati; nell'allargata si usa la regione compatibile;
+nella sequenziale si sceglie un campo alla volta da classi ammissibili.
+
+```{r strati}
+schema_strati <- scia_schema(
+  list(GRUPPO=c("1","2"),A=c("0","1"),B=c("0","1")),
+  keys="GRUPPO"
+)
+modello_strati <- scia_compile(schema_strati,"A(1) B(1)")
+dati_strati <- data.frame(GRUPPO=c("1","1","2","2"),
+                          A=c("1","0","1","0"),B=c("1","1","1","0"))
+corretto <- scia_run_classic(modello_strati,dati_strati,
+                             weights=c(A=1,B=10),workers=1L,verbose=FALSE)
+stopifnot(corretto$after$n_invalid==0L,
+          identical(corretto$data$GRUPPO,dati_strati$GRUPPO))
+corretto$diagnostics[,c("record","imputation","forced","actual_changes")]
+```
+
+Le chiavi limitano il serbatoio allo strato del destinatario e sono immutabili.
+La disponibilita' di un completamento logico non implica la disponibilita'
+di un donatore adatto. Nel percorso sequenziale, un valore obbligato puo'
+essere assegnato direttamente; altrimenti si tenta il donatore e quindi la
+forzatura secondo le frequenze di classe consentite.
+
+`match` e `keys` hanno ruoli diversi. In particolare il matching sequenziale
+e' implementato come preferenza con fallback; non equivale a imporre una
+chiave di strato aggiuntiva. Per vincoli inderogabili definire correttamente
+schema, strati ed edit e verificare gli esiti.
+
+## Controllare l'uso dei donatori e le forzature
+
+`max_donations` limita gli eventi di donazione per donatore, mentre
+`reservoir_size` limita il serbatoio considerato. Una sequenza di imputazioni
+puo' utilizzare piu' donazioni per record. Le strutture `donor_ids`,
+`donor_usage` e `forced_variables` consentono di ricostruire gli eventi.
+
+I dati di frequenza per la forzatura classica derivano dai record originali;
+i donatori sono record coerenti. Questo segue la distinzione del manuale
+fra il serbatoio degli esatti e `FREQUEN.dat` ottenuto nel check (pp. 52-56).
+Le modifiche esplicite a supporti o pesi marginali possono rendere impossibile
+un'imputazione altrimenti logicamente ammissibile.
+
+Il percorso `*_classic` non aggiunge una forzatura uniforme sull'intero dominio
+quando il supporto scelto non permette l'imputazione. Un fallimento rimane
+esplicito. L'obiettivo di preservare le distribuzioni non significa identita'
+esatta delle distribuzioni prima e dopo ogni correzione.
+
+## Riferimenti
+
+Istat (2004), *CONCORD V. 1.0*, par. 4.2.4.1-4.2.4.4, pp. 51-56.
+Consultare `help("scia_schema")`, `help("scia_localize_classic")` e
+`help("scia_impute_classic")` per i parametri implementati.
