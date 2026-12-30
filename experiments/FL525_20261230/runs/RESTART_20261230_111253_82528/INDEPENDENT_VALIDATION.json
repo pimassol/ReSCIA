@@ -1,0 +1,90 @@
+{
+  "verification_status": "PASS",
+  "run": "RESTART_20261230_111253_82528",
+  "records": 30000,
+  "source_edits": 657,
+  "modeled_variables": 75,
+  "response_variables": 71,
+  "valid_before": 19500,
+  "invalid_before": 10500,
+  "reference_invalid": 0,
+  "altered_response_cells": 44176,
+  "input_record_edit_violations": 30475,
+  "input_out_of_domain_records": 8235,
+  "input_and_metadata_hashes_verified": true,
+  "methods": {
+    "ReSCIA": {
+      "valid_after": 30000,
+      "invalid_after": 0,
+      "record_edit_violations_after": 0,
+      "modified_response_cells": 41409,
+      "modified_auxiliary_cells": 9480,
+      "initially_valid_records_changed": 0,
+      "identifiers_and_END_preserved": true,
+      "exported_raw_responses_and_recomputed_auxiliaries_verified": true
+    },
+    "SCIA": {
+      "valid_after": 30000,
+      "invalid_after": 0,
+      "record_edit_violations_after": 0,
+      "modified_response_cells": 41891,
+      "modified_auxiliary_cells": 9333,
+      "initially_valid_records_changed": 0,
+      "identifiers_and_END_preserved": true,
+      "exported_raw_responses_and_recomputed_auxiliaries_verified": true
+    }
+  },
+  "paired_response_costs": {
+    "equal": 9895,
+    "ReSCIA_lower": 479,
+    "SCIA_lower": 126
+  },
+  "identical_corrected_response_vectors": 1431,
+  "original_input_invalid_by_block": {
+    "P01": 10106,
+    "P02": 9188,
+    "P03": 8899,
+    "P04": 8887,
+    "P05": 8551,
+    "P06": 8481
+  },
+  "all_six_derivations_complete": true,
+  "max_donations": 6.0,
+  "routing_examples": [
+    {
+      "ID_RECORD": "869",
+      "ReSCIA": 28,
+      "SCIA": 28
+    },
+    {
+      "ID_RECORD": "2977",
+      "ReSCIA": 25,
+      "SCIA": 25
+    },
+    {
+      "ID_RECORD": "4201",
+      "ReSCIA": 20,
+      "SCIA": 20
+    }
+  ],
+  "old_example_records": {
+    "24028": {
+      "before_D3C": "",
+      "ReSCIA_D3C": "",
+      "SCIA_D3C": "",
+      "ReSCIA_Q3": "",
+      "SCIA_Q3": "",
+      "ReSCIA_cost": 3,
+      "SCIA_cost": 3
+    },
+    "4045": {
+      "before_D3C": "",
+      "ReSCIA_D3C": "",
+      "SCIA_D3C": "",
+      "ReSCIA_Q3": "",
+      "SCIA_Q3": "",
+      "ReSCIA_cost": 1,
+      "SCIA_cost": 1
+    }
+  }
+}

@@ -1213,19 +1213,9 @@ nuovi.</p>
 </div>
 <div id="c4-il-caso-fl525-documentato" class="section level2">
 <h2>Il caso FL525 documentato</h2>
-<p>Il run Windows del 19 dicembre 2026, eseguito con <strong>RSCIA
-0.7.0</strong>, ha usato 75 variabili e 657 edit espliciti. Nove
-partizioni, con al massimo dieci variabili proprie e 34 totali, hanno
-corretto tutti i 13.774 record inizialmente incoerenti. Il dataset
-finale conta 30.000 record coerenti, 70.541 celle cambiate e zero
-irrisolti. I 16.226 gia’ validi restano invariati.</p>
-<p>Il controllo indipendente sui file esportati ha verificato tutti i
-domini e i 657 edit originali. La certificazione dei record corretti
-rimane locale condizionata; quelli gia’ validi sono ottimi globali a
-costo zero. Questi risultati sono storici e non sono una nuova
-esecuzione FL525 della versione di ReSCIA che contiene questa vignetta.
-Consultare <code>docs/VALIDATION.md</code> nel repository per
-provenienza e controlli del pacchetto.</p>
+<p>Il run Windows del 30 dicembre 2026 usa <strong>ReSCIA 0.7.3</strong>, le stesse sei partizioni ordinate di CONCORD/SCIA, 75 campi modellati e 657 edit espliciti. L&#x27;input congelato contiene 30.000 record: 19.500 inizialmente coerenti e 10.500 incoerenti. Il riferimento sintetico originale e&#x27; interamente coerente, viene conservato per la verifica e non entra nella correzione o nei donatori.</p>
+<p>Entrambi i metodi correggono tutti i 10.500 record incoerenti, senza irrisolti, regressioni o modifiche ai record gia&#x27; coerenti. ReSCIA modifica 41.409 celle di risposta e CONCORD/SCIA 41.891, contando tutte le 71 risposte; le modifiche alle ausiliarie sono riportate separatamente. Tutte le sei derivazioni FH richieste sono complete. P02 usa gli stessi cinque contesti fissi ammessi dai metadati del run SCIA nativo. La localizzazione esatta usa sei worker; l&#x27;unica imputazione ordinata per blocco conserva il serbatoio locale senza dividerlo.</p>
+<p>L&#x27;<a href="https://github.com/pimassol/ReSCIA/tree/main/experiments/FL525_20261230">esperimento completo e riproducibile</a> comprende entrambi i dataset, l&#x27;input nativo, i sorgenti del pacchetto, i programmi, gli output Windows, la baseline SCIA e una verifica indipendente Python. I certificati sono locali, condizionati ai valori gia&#x27; fissati, e non certificano l&#x27;ottimo globale dei blocchi dipendenti. I precedenti run RSCIA 0.7.0 restano documentati in <code>docs/VALIDATION.md</code> come esperimenti storici su input diverso.</p>
 </div>
 <div id="c4-riferimenti" class="section level2">
 <h2>Riferimenti</h2>

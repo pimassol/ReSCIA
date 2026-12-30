@@ -1,0 +1,4 @@
+"dataset","record","coerenti","incoerenti","verificatori_concordi"
+"riferimento_originale",30000,30000,0,TRUE
+"input_corrotto",30000,19500,10500,TRUE
+"SCIA_archiviato",30000,30000,0,TRUE

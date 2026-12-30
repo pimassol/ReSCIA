@@ -1,0 +1,2 @@
+"partition","eligible","local_valid_donors","local_invalid","resolved","unresolved","derivation_required","full_closure_complete","closure_edits","derivation_seconds","equivalence_seconds","localization_seconds","imputation_seconds","validation_seconds","local_cost_certificates"
+"P02",30000,28410,1590,1590,0,TRUE,TRUE,235,2.8,1.65000000000001,2.5,16.13,0.780000000000001,1590

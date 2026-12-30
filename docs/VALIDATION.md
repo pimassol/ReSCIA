@@ -1,5 +1,20 @@
 # Validation and provenance
 
+## Current frozen-input Windows comparison: 30 December 2026
+
+ReSCIA 0.7.3 and the archived CONCORD/SCIA output use the same frozen 30,000
+records, 71 responses, 657 edits and six ordered partitions. The valid reference
+contains no inconsistent record. The altered input has 19,500 valid and 10,500
+invalid records. Both methods restore all 10,500, with no regressions or changes
+to initially valid records. Response changes are 41,409 (ReSCIA) and 41,891
+(SCIA); auxiliaries are counted separately.
+
+The [complete experiment](../experiments/FL525_20261230) retains both inputs,
+native metadata, the exact source package, outputs, per-stage certificates,
+Windows timings and a standard-library Python audit of both complete exports.
+The manuscript and teaching examples are in [paper](../paper). The historical
+runs below retain their original provenance and use different input.
+
 ## Source and naming migration
 
 ReSCIA 0.7.1 is based on the RSCIA 0.7.0 package in

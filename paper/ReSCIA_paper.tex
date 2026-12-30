@@ -1,0 +1,1005 @@
+% Complete manuscript. Compile with the accompanying sn-jnl.cls.
+% Package version and empirical results refer to the archived ReSCIA 0.7.3 run.
+
+\documentclass[pdflatex,sn-mathphys-ay]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{listings}
+\usepackage{url}
+\usepackage{xurl}
+
+\lstdefinestyle{Rcode}{
+  language=R,
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false}
+\lstnewenvironment{Code}{\lstset{style=Rcode}}{}
+\providecommand{\pkg}[1]{\texttt{#1}}
+\providecommand{\proglang}[1]{\textsf{#1}}
+\providecommand{\code}[1]{\texttt{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\raggedbottom
+
+\begin{document}
+
+\title{ReSCIA: An Evolution of SCIA Software in R for Statistical Data Editing}
+
+\author*[1]{\fnm{Pierpaolo} \sur{Massoli}}
+\email{pimassol@istat.it}
+\affil[1]{
+  \orgdiv{Directorate for Methodology and Statistical Process Design (DCME)},
+  \orgname{Italian National Institute of Statistics (ISTAT)},
+  \orgaddress{\street{Via Cesare Balbo 16},\city{Rome},
+  \postcode{00184},\country{Italy}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% ABSTRACT
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\abstract{
+Modernizing established statistical editing systems requires preserving their methods and metadata while providing programmable interfaces, computational control, and reproducible results. ReSCIA addresses this requirement for SCIA, the categorical Fellegi--Holt module of Istat's CONCORD system, through an integrated R package with a C++17 computational engine. Legacy SCIA projects and finite-domain models specified directly in R enter a common workflow connecting implicit-edit derivation, field localization, donor imputation, and final verification. Exact weighted localization complements historical greedy selection, while fixity priorities, donor strata, matching, and restricted, enlarged, and sequential imputation preserve the operational controls of SCIA. Dynamic edit storage, parallel localization, reusable derivations, and explicit completion and optimality diagnostics extend computational control and traceability. Executable examples document the interfaces and distinguish inherited functionality from implementation extensions. A synthetic questionnaire application compares results from a ReSCIA run and an archived SCIA--CONCORD run using the same input, edit specifications, and partitioning approach. The comparison examines consistency restoration, intervention counts, and recorded processing times. Independent validation of exported records and an accompanying reproducibility archive support verification, reuse, and the migration and extension of existing SCIA applications.
+}
+%
+
+\keywords{Statistical Data Editing, Fellegi--Holt, R Package, Error Localization,
+Donor Imputation, Reproducibility}
+
+\maketitle
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECTION 1: INTRODUCTION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Introduction}
+\label{sec:introduction}
+
+Statistical editing determines whether recorded values satisfy a specification of admissible data and constructs corrections when they do not. In official statistics, the specification can include individual domains, relationships between fields, and conditions governing whether an attribute must be present. Questionnaire routing is one application of these conditions. Statistical and administrative registers also contain dependencies between an entity's classification and the attributes that apply to it. An editing system must represent these requirements consistently and preserve an inspectable connection between metadata, diagnoses, and corrected data \citep{deWaal2011}. The Fellegi--Holt approach associates automatic editing with minimum change: localization selects fields whose replacement permits consistency, and imputation supplies suitable values \citep{FellegiHolt1976}. These stages answer different questions. A failed edit identifies an incompatibility, rather than a uniquely erroneous response. Moreover, a minimum-change correction need not recover the unknown true values or preserve every statistical relationship. Its interpretation depends on the declared domains, constraints, editable fields, and costs. Maintaining these distinctions is essential when implementing an editing method in a new software environment or extending its computational capabilities. SCIA, the Italian acronym for \emph{Sistema di Controllo e Imputazione Automatici}, implements categorical editing within this framework. It is integrated in CONCORD with other editing and imputation modules; CONCORDJava supplies a Java interface to software that includes Fortran processing programs \citep{Istat2004,IstatConcordJava}. The SCIA workflow comprises domain and rule specification, rule normalization, record checking, implicit-edit derivation, localization, and consistent imputation. Its operational controls include variable fixity, donor matching, and replacement distribution adjustments. These capabilities support existing applications and constitute part of the functionality that must be retained when renewing the implementation. Modernization therefore involves preserving the meaning of the metadata and the relationships between processing stages, together with providing interfaces that facilitate integration, extension, and verification. \citet{BuglielliEtAl2022} compared SCIA with an R workflow for editing and imputation using the 2020 Italian Agricultural Census. Their study motivates software renewal while emphasizing the role of complete edits in classical localization. R also provides reusable validation infrastructure, exemplified by \pkg{validate} \citep{vanDerLooDeJonge2021}. The \pkg{editrules} package supports numerical and categorical edit specification and manipulation, variable elimination, and error localization based on the generalized Fellegi--Holt principle \citep{editrulesSoftware}. A separate package, \pkg{SSPICE}, organizes structural metadata, diagnostics, and stochastic correction around a graph representation \citep{SSPICEpaper}. These approaches address related editing tasks through different computational strategies. For applications already organized around SCIA, a specific integration and verification problem remains: how can the established workflow and its project metadata be retained within a programmable R environment while computational capabilities and operational control are extended? The practical gap addressed in this article is the integration of the SCIA sequence into an inspectable and reproducible R implementation that supports continuity with existing projects. This requires a common interpretation of domains and edits across checking, localization, imputation, and export. It also requires explicit information on derivation completeness, computational termination, and the scope of optimality certificates. These requirements become particularly important when large edit systems necessitate resource limits or processing through dependent partitions. To address this problem, this article presents \pkg{
+ReSCIA}, an R package combining documented interfaces with a C++17 computational engine \citep{ReSCIAsoftware}. Its name joins R-based evolution with SCIA. The objective is to make the categorical SCIA workflow directly accessible in R, preserve its methodological sequence and operational controls, and provide computational extensions whose behavior can be inspected and evaluated. The package reads historical SCIA projects and permits models to be constructed directly in R. It retains classical implicit-edit generation followed by field covering and SCIA-style imputation. The software contribution combines methodological and operational continuity with computational extensions. An integrated implementation connects finite-domain metadata, incompatibility rules, complete-edit derivation, field localization, donor imputation, and final verification, while retaining the supported SCIA project conventions and processing controls. Exact weighted covering is provided as the default localization option, alongside historical greedy selection for compatibility studies. Dynamic edit storage, configurable resource limits, parallel localization, derivation caches, and partition preparation extend the implementation. Executable examples document the functions and their interaction. Structured diagnostics distinguish record admissibility, derivation completeness, and the scope of cost certificates, while retained inputs, outputs, and verification artifacts support reproducibility. A questionnaire application provides a comparative empirical assessment of consistency restoration and intervention costs against archived SCIA--CONCORD results under a common specification of editing input, constraints, and ordered partitions. These contributions concern the implementation, integration, and validation of an established editing framework. Exact optimization and partitioning are established concepts; their role here is to extend the available computational choices and make the conditions governing their results explicit. The distinction between inherited functionality and implementation extensions also provides a basis for assessing continuity with SCIA. The article documents version 0.7.3 through executable examples, an account of the implementation and its extensions, and a synthetic application based on Flash Eurobarometer 525. The application compares a new ReSCIA execution with the archived SCIA--CONCORD results reported by \citet{MassoliComparison}. The same six ordered editing blocks, owner fields, fixed contexts, and rule-assignment convention are retained. Holding the partitioning fixed is necessary because different block boundaries can change later correction opportunities even when all final outputs satisfy the same edits. The comparison assesses admissibility, intervention counts, and recorded processing times, with the scope of each measurement stated explicitly. It also examines the distinction between exact localization within a block and minimum change across the complete record. Independent verification of exported data supports the assessment of final consistency and modification counts. The empirical comparison thus complements the software documentation by evaluating the examined configurations under common editing requirements. Section~\ref{sec:workflow} presents the R workflow. Section~\ref{sec:extensions} distinguishes inherited functionality from implementation extensions. Section~\ref{sec:case} defines the application and its fixed partitions. Section~\ref{sec:results} reports the empirical comparison. Section~\ref{sec:discussion} discusses interpretation and reproducibility, and Section~\ref{sec:conclusions} concludes. Appendix~\ref{app:interfaces} summarizes the public interfaces and returned objects.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECTION 2: STEP-BY-STEP PIPELINE
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Step-by-step pipeline}
+\label{sec:workflow}
+
+\subsection{Installation and the teaching example}
+
+ReSCIA requires R version 4.1.0 or later and a C++17 compiler. Source installation on Windows uses the Rtools toolchain matching the installed R version. The package source is available at \url{https://github.com/pimassol/ReSCIA}. The reproducibility archive includes the version 0.7.3 source package used in this study. From a directory containing that source archive, installation is:
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# NOT RUN: installation from the supplied source archive
+install.packages("ReSCIA_0.7.3.tar.gz",
+                 repos = NULL, type = "source")
+library(ReSCIA)
+packageVersion("ReSCIA")
+\end{Code}
+\end{minipage}
+%
+The teaching example has two fields. \code{FILTER=1} requires an answer coded 1 or 2; \code{FILTER=2} requires the answer to be blank. The filter is considered reliable and immutable. Table~\ref{tab:teaching-data} contains four admissible records and two inconsistent records. The row number is a teaching label, rather than an editable field. This example is separate from the questionnaire application in Section~\ref{sec:case}.
+%
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{rccL{0.51\textwidth}}
+\toprule
+Record & FILTER & ANSWER & Interpretation\\
+\midrule
+1 & 1 & 1 & Required answer supplied\\
+2 & 1 & -- & Required answer missing\\
+3 & 2 & -- & Question correctly skipped\\
+4 & 2 & 2 & Answer present in a skipped question\\
+5 & 1 & 2 & Required answer supplied\\
+6 & 2 & -- & Question correctly skipped\\
+\bottomrule
+\end{tabular}
+\caption{Teaching data. A dash denotes a blank.}
+\label{tab:teaching-data}
+\end{table}
+%
+
+\subsection{Domains, fixity, and incompatibility edits}
+
+\code{scia\_schema()} defines finite domains and optional file-layout metadata. Codes are normalized as strings. The empty string represents a blank, and an R \code{NA} is normalized to that state. Numeric zero remains distinct from blank. A numerical quantity can therefore be handled through a declared finite set of codes; this representation does not make the package a general continuous-data or symbolic-arithmetic editor.
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: filter_model
+library(ReSCIA)
+schema <- scia_schema(
+  domains = list(FILTER = c("1", "2"),
+                 ANSWER = c("1", "2", "")),
+  position = c(FILTER = 1L, ANSWER = 2L),
+  width = c(FILTER = 1L, ANSWER = 1L),
+  fixity = c(FILTER = 9L)
+)
+rules <- c("FILTER(1) ANSWER()",
+           "FILTER(2) ANSWER<)")
+model <- scia_compile(schema, rules)
+data <- data.frame(
+  FILTER = c("1", "1", "2", "2", "1", "2"),
+  ANSWER = c("1", "",  "",  "2", "2", ""),
+  stringsAsFactors = FALSE
+)
+\end{Code}
+\end{minipage}
+%
+An incompatibility describes a forbidden combination. Conditions on different fields in one edit are joined by AND. \code{ANSWER()} selects blank, whereas \code{ANSWER<)} selects its complement within the declared domain. Consequently, the first edit forbids a required unanswered question and the second forbids a populated skipped question. Blank is included in the domain because it is legitimate in some records; the edits determine when it is admissible. Fixity values range from 0 to 9. Level 9 is immutable. The other levels express priorities in permitting field changes, as discussed in Section~\ref{sec:fixity-costs}. Positions and widths are unnecessary for an R-only model, but connect the same schema to fixed-width SCIA files. The six-character names in the example also satisfy the historical export convention. The import functions support lists as abbreviations for variable conditions. An OR list expands an incompatibility over its members; an AND list combines their conditions within an incompatibility. \code{scia\_read\_lists()} reads \code{STRUTT.dat} together with \code{LISTE.dat}. The former defines the lists and their member variables; the latter identifies the AND lists. Lists not identified in \code{LISTE.dat} are interpreted as OR lists. \code{scia\_read\_project()} imports these files automatically when present. List expansion must be included when checking the dependencies of an edit or assigning it to an editing block.
+
+\subsection{Checking and retaining the original data}
+
+\code{scia\_check()} returns record validity, violated-edit indices, and domain violations without changing the observations:
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: initial_check
+checked <- scia_check(model, data)
+data.frame(record = seq_len(nrow(data)), data,
+           valid = checked$valid)
+stopifnot(checked$n_valid == 4L,
+          checked$n_invalid == 2L)
+\end{Code}
+\end{minipage}
+%
+The result is a \code{scia\_check} object. Its \code{valid} vector identifies the admissible records; \code{violations} and \code{invalid} distinguish failed edits from out-of-domain fields. A record can fail several edits, so a count of violated record--edit pairs is different from a count of inconsistent records. The original data should be retained separately for comparison with the final correction. Domain checking also remains necessary when a file has the expected number of rows and a readable layout.
+
+\subsection{Deriving the complete edit set}
+\label{sec:derivation-tutorial}
+
+Checking a complete observed record requires only the original domains and edits. Classical field covering has an additional requirement: the edit representation must expose restrictions on whether proposed field changes permit completion. \code{scia\_derive\_classic()} performs the corresponding FH derivation:
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: full_derivation
+complete <- scia_derive_classic(
+  model, method = "optimized", workers = 1L,
+  time_limit = 60, verbose = FALSE
+)
+stopifnot(complete$complete)
+stopifnot(identical(scia_check(complete, data)$valid,
+                    checked$valid))
+\end{Code}
+\end{minipage}
+%
+The meaning of the completeness requirement is visible in a second small model. For binary fields, the incompatibilities \code{A(1) B(1)} and \code{A(0) C(1)} imply \code{B(1) C(1)}. For an observation with all three values equal to one, changing A covers the first explicit failure but activates the second one. The implied edit exposes why A alone cannot provide a consistent repair.
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: implied_edit
+imp_schema <- scia_schema(
+  list(A = c("0", "1"), B = c("0", "1"),
+       C = c("0", "1"))
+)
+imp_model <- scia_compile(
+  imp_schema, c("A(1) B(1)", "A(0) C(1)")
+)
+imp_complete <- scia_derive_classic(imp_model,
+                                    verbose = FALSE)
+imp_complete$edits
+imp_record <- data.frame(A = "1", B = "1", C = "1")
+imp_loc <- scia_localize_classic(imp_complete, imp_record,
+                                 verbose = FALSE)
+stopifnot(imp_complete$complete,
+          imp_loc$diagnostics$cost == 1)
+\end{Code}
+\end{minipage}
+%
+The classical functions reject an incomplete derivation as a basis for covering. If the resource budget is exhausted, the model remains explicitly incomplete. The complete set is a computational representation of the original requirements; derived incompatibilities add no new substantive survey rule. An empty derived incompatibility signals contradictory metadata. The default classical policy also stops on unary, or degenerate, edits. Selecting \code{degenerate="domain"} explicitly permits such edits as domain restrictions; it does not resolve a universal contradiction.
+
+\subsection{Selecting fields and imputing replacements}
+
+Once derivation is complete, localization selects fields rather than replacement values. With \code{algorithm="exact\_cover"}, a completed exact search identifies a minimum-cost set of fields whose replacement permits consistency, subject to fixity priorities. Costs are positive, and unit costs minimize the number of selected fields. This is an optimization statement about the declared editing problem, rather than a claim that the selected fields are the truly erroneous ones. The alternative \code{algorithm="legacy\_greedy"} uses the supported historical covering heuristic and does not generally certify this minimum. In the filter example, the only editable field is ANSWER:
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: localization
+localized <- scia_localize_classic(
+  complete, data, algorithm = "exact_cover",
+  workers = 1L, verbose = FALSE
+)
+localized$diagnostics[, c("record", "status", "cost",
+                           "n_changed")]
+\end{Code}
+\end{minipage}
+%
+\code{scia\_impute\_classic()} then applies the SCIA imputation sequence. With \code{imputation="all"}, it first attempts restricted joint donation, then enlarged joint donation, and finally sequential imputation when required. Unless supplied explicitly, donors are the records valid under the input model.
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: imputation
+edited <- scia_impute_classic(
+  complete, data, localization = localized,
+  imputation = "all", verbose = FALSE
+)
+stopifnot(edited$after$n_invalid == 0L,
+          identical(edited$data$FILTER, data$FILTER),
+          scia_report(edited)$summary$changed_cells == 2L)
+data.frame(record = seq_len(nrow(data)),
+           answer_before = data$ANSWER,
+           answer_after = edited$data$ANSWER,
+           valid_after = edited$after$valid)
+\end{Code}
+\end{minipage}
+%
+Restricted donation matches the retained recipient fields at the relevant domain class level and transfers the selected fields jointly from one donor. Enlarged donation relaxes those matches within the compatibility region determined by the complete edits. Sequential imputation updates the admissible classes as selected fields are filled. A uniquely admissible value can be assigned directly; otherwise donation is attempted before forcing according to admissible class frequencies. Thus, a valid donor is not sufficient by itself: its contribution must be compatible with the values retained in the recipient. Classical forcing uses class frequencies from the records supplied for that purpose and can incorporate distribution adjustments. \code{marginal} fields request sequential marginal treatment. Explicit support restrictions remain binding. The classical interface does not silently replace unavailable support with an unrestricted uniform draw over the complete domain. The fields \code{donor\_ids}, \code{donor\_usage}, and \code{forced\_variables} allow the replacement mechanism to be inspected.
+
+\subsection{Using the complete workflow}
+
+The same sequence is available through \code{scia\_run\_classic()}:
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: complete_workflow
+wrapped <- scia_run_classic(
+  model, data, algorithm = "exact_cover", workers = 1L,
+  on_incomplete = "stop", verbose = FALSE
+)
+scia_report(wrapped)$summary
+stopifnot(wrapped$after$n_invalid == 0L,
+          scia_report(wrapped)$summary$changed_cells == 2L)
+wrapped$diagnostics[, c("record", "status", "actual_changes",
+                        "actual_cost", "certified",
+                        "imputation")]
+\end{Code}
+\end{minipage}
+%
+The default workflow attempts global derivation. Its default response to an incomplete global derivation is verified partition preparation; the example explicitly selects \code{on\_incomplete="stop"}. Section~\ref{sec:partitions} describes the partition option. In the present two-field example, global derivation completes and both invalid records receive one-field repairs. The immutable filter and all initially valid records remain unchanged. \code{status} describes the localization outcome. The fields \code{actual\_changes} and \code{actual\_cost} describe the result after imputation. A record passing the edits is feasible; a minimum-cost claim also requires the relevant optimization certificate. This distinction matters if a search stops before proving optimality or if the available imputation support does not realize the selected proposal. Under dependent partitions, local certificates are conditional on preceding partition decisions and do not establish a global minimum for the complete record.
+
+\subsection{Reading and exporting SCIA projects}
+
+\code{scia\_read\_project()} connects the same workflow to a historical project directory. The main files are listed in Table~\ref{tab:legacy-files}. The following round trip uses temporary directories and the teaching example:
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: file_round_trip
+input_directory <- tempfile("rescia_input_")
+scia_write_project(model, input_directory, data = data)
+project <- scia_read_project(input_directory)
+stopifnot(identical(
+  scia_check(project$model, project$data)$valid,
+  checked$valid
+))
+output_directory <- tempfile("rescia_output_")
+scia_write_project(model, output_directory,
+                   data = data, result = edited)
+sort(basename(list.files(output_directory)))
+\end{Code}
+\end{minipage}
+%
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{L{0.39\textwidth}L{0.53\textwidth}}
+\toprule
+Files & Role\\
+\midrule
+\code{VARDOM.dat}, \code{DATI.dat} & Field names, positions, widths, domains, and original records\\
+\code{REGOLE.dat} & Explicit incompatibilities\\
+\code{STRUTT.dat}, \code{LISTE.dat} & Variable lists and their conjunction convention\\
+\code{VARFIX.dat} & Fixity, donor keys, matching, and marginal treatment\\
+\code{PARM.dat}, \code{PESI.dat} & Optional imputation controls and distribution adjustments\\
+\code{ESATTI.dat}, \code{ERRATI.dat} & Initial valid and invalid records\\
+\code{CORRETTI.dat}, \code{INCORRETTI.dat} & Resolved and unresolved initially invalid records\\
+\code{DATI\_CORRETTI.dat} & Complete final dataset\\
+CSV and RDS outputs & Per-record and per-variable diagnostics, model and result objects\\
+\bottomrule
+\end{tabular}
+\caption{SCIA project inputs and ReSCIA exports. Optional files are read when present.}
+\label{tab:legacy-files}
+\end{table}
+\\
+%
+In version 0.7.3, \code{scia\_write\_project()} exports explicit rules in expanded form to \code{REGOLE.dat} and writes empty \code{STRUTT.dat} and \code{LISTE.dat} files. The export preserves the corresponding incompatibility logic, rather than reconstructing the original list-based notation. \code{scia\_read\_data()} retains raw records in the \code{scia\_raw\_records} attribute. Its default \code{pad=TRUE} treats missing trailing positions as blanks, with a warning and an attribute identifying short records. The stricter \code{pad=FALSE} rejects them; this option is used in the case-study run. \code{scia\_write\_data()} can use the original records as a template, retaining positions outside the declared model, including an identifier prefix. Additional columns in an R data frame are likewise kept outside the editable schema. An identifier must be preserved through the actual import and export representation, not merely omitted from the cost calculation. For an existing application, the principal calls are:
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# NOT RUN: paths for an existing SCIA project
+project <- scia_read_project("path/to/SCIA_input")
+result <- scia_run_classic(project, workers = 6L,
+                           derivation_time_limit = 600)
+scia_report(result)$summary
+scia_write_project(project$model, "path/to/ReSCIA_output",
+                   data = project$data, result = result)
+\end{Code}
+\end{minipage}
+%
+The project files must describe the same data and metadata version. ReSCIA's legacy compatibility concerns the supported text-file conventions and documented processing semantics; identical internal binary files from every CONCORD executable are not assumed. This compatibility does not imply identical field selections or imputed values for every execution, including when \code{algorithm="legacy\_greedy"} is selected.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECTION 3: IMPLEMENTATION AND EXTENSIONS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Implementation and extensions of the SCIA workflow}
+\label{sec:extensions}
+
+\subsection{Methodological continuity and software scope}
+
+ReSCIA implements the categorical SCIA workflow, including domain classes, implicit-edit generation, field localization, and restricted, enlarged, and sequential imputation. It does not implement the whole CONCORD graphical environment or the separate RIDA and GRANADA modules. Table~\ref{tab:evolution} distinguishes inherited components from the extensions documented in version 0.7.3. The historical stages are described in the CONCORD manual \citep{Istat2004}; the implemented interfaces and compatibility boundaries are documented with the package \citep{ReSCIAsoftware}.
+%
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{L{0.17\textwidth}L{0.33\textwidth}L{0.40\textwidth}}
+\toprule
+Component & Continuity with SCIA & ReSCIA implementation extension\\
+\midrule
+Workflow & Domains, edits, checking, derivation, localization, imputation & Composable R interfaces and C++17 computational routines\\
+Localization & INSMIN/RANDU greedy option & Exact weighted covering, bounds, and explicit termination statuses\\
+User controls & Fixity, keys, matching, marginal adjustments & Separate interfaces for localization costs and imputation weights\\
+Derivation & FH domain elimination & Dynamic storage, optimized agenda, independent reference enumeration, and reusable results\\
+Large models & Partitioning already contemplated in the original methodology & Verified planning and symbolic separator support\\
+Fixed fields & Retained observations and immutable parameters & Mutable-field derivation retaining all fixed-parameter values symbolically\\
+Execution & Stage diagnostics and correction statistics & Parallel localization, checkpoints, caches, and structured result objects\\
+Verification & Checking corrected records against the edits & Independent completion oracles, original-routine fixtures, and separate certificate fields\\
+\bottomrule
+\end{tabular}
+\caption{Continuity and extensions. The right column describes software capabilities,
+not claims that exact covering or partitioning are new editing principles.}
+\label{tab:evolution}
+\end{table}
+\\
+%
+R manages metadata, data frames, interfaces, and reporting. The compiled engine handles categorical predicates, edit generation, covering, and donor-compatibility operations. \pkg{parallel}, \pkg{foreach}, and \pkg{doParallel} support parallel execution. The classical native workflow does not require an external optimization solver. Optional \pkg{highs} and \pkg{lpSolve} backends belong to the additional direct-completion interfaces; they are not the mechanism used in the case-study correction path.
+
+\subsection{Complete edits and the localization problem}
+
+Let $D_j$ be the finite domain of field $j$ and let $x$ be an observed record. A normal-form incompatibility forbids a rectangle
+%
+\begin{equation}
+  B_r=\prod_{j=1}^{p} A_{rj},\qquad A_{rj}\subseteq D_j.
+  \label{eq:rectangle}
+\end{equation}
+%
+A full-domain factor imposes no restriction; only proper factors identify fields entering the edit. A record violates the edit when all its restrictions hold. Implicit-edit generation eliminates a variable by combining incompatibilities whose generating-field conditions cover its domain and whose remaining conditions have a nonempty intersection. Redundancy handling and further generation continue to the relevant fixed point. The covering problem inside edit generation seeks the combinations needed for derivation, which differs from finding a cheapest field cover for an individual record \citep{Chen1998}. Let $\mathcal R(x)$ be the failed edits in a suitable complete family, $I_r$ the fields entering edit $r$, and $M$ the fields currently permitted to change. With positive costs $w_j$, exact classical localization solves
+%
+\begin{equation}
+\begin{aligned}
+  \min_z\quad &\sum_{j\in M} w_jz_j,\\
+  \text{subject to}\quad &\sum_{j\in I_r\cap M}z_j\geq 1,
+                &&r\in\mathcal R(x),\\
+  &z_j\in\{0,1\},&&j\in M.
+\end{aligned}
+\label{eq:cover}
+\end{equation}
+%
+Out-of-domain editable fields require replacement as well. If the retained immutable observations themselves prevent completion, no correction preserving them can resolve the record. Under the classical domain and completeness conditions, covering failed complete edits identifies fields admitting a consistent completion \citep{FellegiHolt1976}. Actual donor availability remains a separate imputation condition. \code{exact\_cover} uses a compiled branch-and-bound search with an initial greedy incumbent and lower bounds. It distinguishes a feasible cover from a proved optimum and records an unresolved search when the resources do not permit a conclusion. \code{legacy\_greedy} selects a field covering the largest number of remaining failed edits, with historical tie handling. This is a unit-cost greedy covering strategy; non-unit change costs are rejected. It does not generally solve Equation~\ref{eq:cover} exactly \citep{Chvatal1979}. Derivation completeness alone does not turn a greedy cover into a minimum cover. The following controlled example demonstrates the difference within ReSCIA. It uses the same complete matrix for both algorithms:
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: exact_and_greedy
+field_names <- c("A", "B", "C", "D", "E",
+                 "U1", "U2", "U3", "U4")
+cover_schema <- scia_schema(setNames(
+  rep(list(c("0", "1")), length(field_names)), field_names
+))
+cover_model <- scia_compile(cover_schema, c(
+  "A(1) B(1) U1(1)", "A(1) B(1) U2(1)",
+  "A(1) C(1) U3(1)", "A(1) C(1) U4(1)",
+  "B(1) D(1)", "C(1) E(1)"
+))
+cover_complete <- scia_derive_classic(cover_model,
+                                      verbose = FALSE)
+cover_record <- as.data.frame(setNames(
+  rep(list("1"), length(field_names)), field_names
+))
+exact <- scia_localize_classic(cover_complete, cover_record,
+                               algorithm = "exact_cover",
+                               verbose = FALSE)
+greedy <- scia_localize_classic(cover_complete, cover_record,
+                                algorithm = "legacy_greedy",
+                                verbose = FALSE)
+stopifnot(exact$diagnostics$cost == 2,
+          greedy$diagnostics$cost == 3)
+\end{Code}
+\end{minipage}
+%
+B and C together cover every edit. Greedy selection first chooses A, which enters four edits, and then needs two further fields. The example verifies an algorithmic distinction; it is not an estimate of an average improvement on survey data.
+
+\subsection{Fixity priorities, change costs, and donor controls}
+\label{sec:fixity-costs}
+
+Fixity, localization weights, and replacement-distribution weights control different stages. ReSCIA first searches for the lowest feasible fixity threshold, retaining fields above that threshold. With \code{algorithm="exact\_cover"}, it then minimizes the declared positive costs among interventions allowed at that threshold. Level 9 and donor-stratum keys remain immutable. A large numerical change cost therefore does not have the same meaning as a higher fixity level. For the incompatibility $A=1$ together with $B=1$, costs 10 and 1 select B when both fields have the same fixity. Giving B a higher fixity instead makes A the permitted repair at the first feasible threshold:
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: costs_and_priorities
+cost_domains <- list(A = c("0", "1"), B = c("0", "1"))
+cost_record <- data.frame(A = "1", B = "1")
+cost_model <- scia_compile(scia_schema(cost_domains),
+                            "A(1) B(1)")
+cost_complete <- scia_derive_classic(cost_model,
+                                     verbose = FALSE)
+cost_loc <- scia_localize_classic(cost_complete, cost_record,
+                                  weights = c(A = 10, B = 1),
+                                  verbose = FALSE)
+chosen <- function(x) x$variables[x$details[[1L]]$selected]
+stopifnot(identical(chosen(cost_loc), "B"))
+priority_schema <- scia_schema(cost_domains,
+                               fixity = c(A = 0L, B = 1L))
+priority_model <- scia_compile(priority_schema, "A(1) B(1)")
+priority_complete <- scia_derive_classic(priority_model,
+                                         verbose = FALSE)
+priority_loc <- scia_localize_classic(
+  priority_complete, cost_record, weights = c(A = 10, B = 1),
+  verbose = FALSE
+)
+stopifnot(identical(chosen(priority_loc), "A"))
+\end{Code}
+\end{minipage}
+%
+The \code{weights} argument in these calls affects selection cost. In contrast, \code{PESI.dat}, \code{pesi\_adjustments}, and \code{marginal\_weights} affect replacement distributions. They should not be reported as if they were the same weights. Fixity and key settings must be established before a derivation whose completeness depends on the mutable-field policy. Changing localization costs does not by itself require a new edit closure, but optimization certificates apply only to the costs under which they were obtained. Donor strata are specified through \code{keys}. They restrict the donor pool and make the corresponding fields immutable. The next example uses a donor in each of two groups while allowing A to change:
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: donor_strata
+stratum_schema <- scia_schema(
+  list(GROUP = c("1", "2"), A = c("0", "1"),
+       B = c("0", "1")), keys = "GROUP"
+)
+stratum_model <- scia_compile(stratum_schema, "A(1) B(1)")
+stratum_data <- data.frame(
+  GROUP = c("1", "1", "2", "2"),
+  A = c("1", "0", "1", "0"),
+  B = c("1", "1", "1", "0")
+)
+stratum_result <- scia_run_classic(
+  stratum_model, stratum_data, weights = c(A = 1, B = 10),
+  workers = 1L, verbose = FALSE
+)
+stopifnot(stratum_result$after$n_invalid == 0L,
+          identical(stratum_result$data$GROUP,
+                    stratum_data$GROUP))
+\end{Code}
+\end{minipage}
+%
+\code{match} supplies field-level donor matching information. In sequential imputation it acts as a preference with fallback, rather than imposing the hard restriction supplied by a stratum key. \code{reservoir\_size} limits the donor reservoir considered, and \code{max\_donations} limits donor-use events. One sequentially imputed record can consume several events. Inspecting donor counters and forcing outcomes is therefore more informative than counting corrected records alone.
+
+\subsection{Derivation resources and compatibility}
+
+The optimized derivator maintains an agenda of generators affected by new edits and avoids repeating work that does not change the active family. A separate reference derivator is available through \code{method="reference"}. Dynamic storage removes the fixed edit-array capacity of the historical implementation; it does not remove the combinatorial growth of an FH closure. Active-edit, created-edit, and elapsed-time budgets remain explicit controls. A resource-limited result is incomplete, not evidence that the underlying metadata are contradictory. Global derivation can use parallel processing of derivation work. Complete derivations and compatible partial preparation states can be retained in checkpoints and caches. Reuse requires agreement of the metadata and the applicable derivation policy. Changing domains, edits, mutable fields, or fixed parameters can invalidate a previously prepared model. Time limits are expressed in seconds and are cooperative; metadata setup and indivisible operations can make elapsed time exceed the configured allowance. The \code{legacy\_greedy} option retains the INSMIN selection rule and the documented RANDU arithmetic. Compatibility is bounded: the package's original-routine fixtures compare covering on the same matrices, while generated-matrix ordering, random imputation trajectories, and every historical executable are not declared identical. The implementation also documents deliberate corrections to donor-use counters and limit handling. These should be distinguished from errors in an attempted literal reproduction.
+
+\subsection{Automated partitions and symbolic fixed parameters}
+\label{sec:partitions}
+
+Partitioning was already recognized in the CONCORD methodology \citep{Istat2004}. ReSCIA adds preparation that ranks possible block structures, completes their required derivations, and checks their interfaces before editing. An owned field is editable in its block. An incoming separator retains values accepted by earlier blocks. A bag includes the owned fields and the context needed by its edits. Consequently, \code{target\_size} limits owned fields; it neither specifies a number of blocks nor limits the complete bag to that size. \code{scia\_prepare\_partitions()} receives metadata, not corrected observations. The following small chain demonstrates preparation independently of data editing:
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: partition_preparation
+chain_names <- LETTERS[1:6]
+chain_schema <- scia_schema(setNames(
+  rep(list(c("0", "1")), 6L), chain_names
+))
+chain_model <- scia_compile(chain_schema, c(
+  "A(1) B(1)", "B(1) C(1)", "C(1) D(1)",
+  "D(1) E(1)", "E(1) F(1)"
+))
+controls <- list(
+  target_size = 2L, max_bag_size = 3L,
+  single_only = TRUE, allow_reorder = FALSE,
+  adaptive = FALSE, closure_scope = "mutable",
+  derivation_time_limit = 20, planning_time_limit = 120
+)
+preparation <- scia_prepare_partitions(
+  chain_model, control = controls, workers = 1L,
+  verbose = FALSE
+)
+stopifnot(preparation$status == "ready",
+          preparation$separator_guards_complete)
+preparation$plan$table[, c("partition", "owned", "bag_size")]
+\end{Code}
+\end{minipage}
+%
+With \code{closure\_scope="full"}, preparation derives over all bag fields. With \code{closure\_scope="mutable"}, it saturates the mutable fields while retaining fixed-field conditions symbolically for every parameter value. This narrower completeness is recorded separately from full closure. It supports the same exact local covering problem under those fixed values; it does not assert the same greedy path through different equivalent matrices. In automated preparation, backward separator messages describe values permitting a logical completion in the remaining suffix. They carry feasibility information, not minimum future correction costs or guaranteed donor availability. Structural scores guide proposed boundaries but do not establish tractability. Acceptance requires the relevant derivations and supports to complete. Unverified preparation does not start correction.
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# EXAMPLE: partition_correction
+chain_data <- as.data.frame(setNames(
+  rep(list(c("1", "0")), 6L), chain_names
+))
+chain_result <- scia_run_classic(
+  chain_model, chain_data, start = "partition", workers = 1L,
+  partition_control = controls, verbose = FALSE
+)
+stopifnot(chain_result$after$n_invalid == 0L,
+          chain_result$all_partition_derivations_complete,
+          !any(chain_result$diagnostics$certified[
+            !chain_result$before$valid]))
+\end{Code}
+\end{minipage}
+%
+This example deliberately has dependent blocks. Its conditional local certificates do not establish a global optimum. An optional \code{certify\_global} audit can be requested separately; its result depends on the specified objective and on whether that audit finishes. The fixed six-block experiment below uses an explicit driver instead of this automated planner, so its boundaries and correction space match the SCIA reference configuration.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECTION 4: CASE STUDY
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Case study: a fixed six-block questionnaire application}
+\label{sec:case}
+
+\subsection{Questionnaire representation and synthetic input}
+
+The application reuses the synthetic editing input based on Flash Eurobarometer 525, \emph{Monitoring the Level of Financial Literacy in the EU} \citep{FL525Questionnaire,MassoliComparison}. The questionnaire supplies structural dependencies, multiple-response items, and special response codes. The application is a software experiment under an implemented consistency specification; it is not an analysis of the survey's financial-literacy estimates or population distributions. The original questionnaire data have 71 response fields, an identifier, and an interview-end marker. The SCIA representation has 75 model fields: the 71 responses, three derived auxiliaries, and \code{END\_INTERVIEW}. \code{ID\_RECORD} is kept in an external fixed-width prefix. Multiple-response options occupy separate fields. A recorded zero denotes nonselection, a one denotes selection, and a blank is a different state. The original incompatibilities include the auxiliary definitions and the translated logical requirements; logical-edit outcomes are not separately editable variables in this representation. The domains retain the implemented numerical and special-code conventions. Two text-valued response fields, D12 and DX4, are represented internally by presence or absence. A code indicating an observed nonresponse category remains different from an empty cell. The common response-change measure below uses the same representation for both outputs. Existing text is retained when its presence is unchanged; newly required text is reconstructed from initially valid input records by the same supplementary procedure for both methods, with its donor identifiers recorded separately from internal imputation. A synthetic reference of 30,000 records satisfies all common domains and 657 edits. Controlled blanking changes 44,176 response cells in 10,500 records, leaving 19,500 records unchanged. Independent validation confirms that these are also the initially inconsistent and initially consistent populations, respectively. Both methods receive the same frozen altered input and metadata. The unaltered reference is retained for validation and is not supplied as a correction target or donor pool. The experiment evaluates consistency restoration and intervention counts, rather than recovery of the pre-alteration values.
+
+\subsection{The common six editing blocks}
+\label{sec:fixed-plan}
+
+Table~\ref{tab:blocks} reproduces the ordered SCIA blocks. Each of the 74 nontechnical model fields belongs to one owner block. An incompatibility is assigned in full to the latest block containing one of its fields. Earlier fields referenced by that incompatibility are fixed context. The three AND lists are expanded when checking these dependencies. Every original edit is assigned once, and no requirement is dropped from the combined specification.
+%
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lL{0.56\textwidth}rr}
+\toprule
+Block & Owned fields & Fields & Edits\\
+\midrule
+P01 & D1, VAUX\_AGE, D2, D3A\_HOME, D3A\_OTHER, D3A\_REF, VAUX\_D3B & 7 & 29\\
+P02 & D3B\_1--D3B\_14, D3B\_31--D3B\_42, D3B\_46, D3B\_998, D3B\_999, VAUX\_NAT & 30 & 266\\
+P03 & D3C, D12, Q1--Q6, Q7\_1--Q7\_3, Q8 & 12 & 93\\
+P04 & Nine binary response indicators, Q10--Q12, DX1, D4, DX4, DX2A, DX2B & 17 & 142\\
+P05 & D5A--D5E, D13 & 6 & 115\\
+P06 & D22, D23 & 2 & 12\\
+\midrule
+Total & & 74 & 657\\
+\bottomrule
+\end{tabular}
+\caption{Owner membership and original edit counts. END\_INTERVIEW is fixed in
+every block, and ID\_RECORD is outside the editable model.}
+\label{tab:blocks}
+\end{table}
+%
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lL{0.62\textwidth}r}
+\toprule
+Block & Earlier fixed context & Total bag fields\\
+\midrule
+P01 & None & 8\\
+P02 & VAUX\_AGE, D3A\_HOME, D3A\_REF, VAUX\_D3B & 35\\
+P03 & VAUX\_AGE, D3A\_REF, VAUX\_NAT & 16\\
+P04 & VAUX\_AGE, D3A\_REF, VAUX\_NAT, D3C, Q8 & 23\\
+P05 & VAUX\_AGE, D3A\_REF, VAUX\_NAT, D3C, DX2B & 12\\
+P06 & VAUX\_AGE, D3A\_REF, VAUX\_NAT, D3C, D13 & 8\\
+\bottomrule
+\end{tabular}
+\caption{Fixed contexts. Bag sizes include owned fields, the listed context,
+and END\_INTERVIEW.}
+\label{tab:contexts}
+\end{table}
+\\
+%
+Owner fields have fixity 0; earlier contexts and the end marker have fixity 9. The same six blocks, context fields, fixity policy, and rule-assignment convention are used in the new ReSCIA run. The available archived copies of \code{DATI.dat}, \code{VARDOM.dat}, \code{REGOLE.dat}, \code{STRUTT.dat}, and \code{LISTE.dat} match the source SCIA archive byte for byte. Input identity is additionally registered through file digests before correction. The six blocks are an experimental specification, not an outcome of an adaptive planner. In particular, setting \code{target\_size=10} in automated preparation would not reproduce them. The accompanying \code{PARTIZIONI\_PAPER.csv} enumerates their owned and fixed fields. The companion runner checks the exact memberships, bag sizes, and the edit counts 29, 266, 93, 142, 115, and 12 before processing data.
+
+\subsection{Sequential processing and donor construction}
+
+At entry to each block, the current records that passed earlier blocks are checked against the local specification. Locally valid records form that stage's donor pool, and locally invalid records are the recipients. Donors are therefore stage-specific and can differ from the 19,500 globally valid input records. Updated responses are merged by their preserved identifiers before the next stage. Earlier accepted decisions remain fixed. A failed recipient retains its incoming values, is flagged, and does not advance to later correction stages. The driver uses the public functions \code{scia\_compile()}, \code{scia\_derive\_classic()}, \code{scia\_localize\_classic()}, \code{scia\_impute\_classic()}, and \code{scia\_check()}. Full local FH derivation precedes any localization or imputation required in a block. If all current records already pass that block, no localization or imputation is needed and the driver records derivation as not required, following the reference processing protocol. This decision is made from the actual incoming data after earlier corrections. For P02, both implementations use the five fixed contexts admitted by P01. These contexts are obtained exhaustively from the P01 metadata, rather than selected from observed records. ReSCIA derives the full FH closure of their guarded union while retaining the complete domains and fixed-field literals. This representation is equivalent to the original P02 requirements on records admitted by P01; exact mutual inclusion is verified before a single ordered imputation using the unsplit local donor pool. No backward separator messages or automatic boundary changes are introduced in this fixed-plan comparison. Those capabilities remain available in the package's automated workflow, but would alter the examined processing configuration. A required derivation that remains incomplete stops correction of that block rather than silently creating different partitions. The fixed-plan runner and its configuration are companion scripts, not additional exported package functions. From the directory of the supplied experiment, the archived workflow is launched by:
+%
+\noindent\begin{minipage}{\linewidth}
+\begin{Code}
+# NOT RUN: full application, supplied in the companion archive
+source("AVVIA_RESCIA_CONFRONTO.R")
+run_dir <- readLines("ULTIMO_RUN.txt", warn = FALSE)[1L]
+read.csv(file.path(run_dir, "RIEPILOGO_RESCIA.csv"))
+read.csv(file.path(run_dir, "PARTITION_REPORT.csv"))
+\end{Code}
+\end{minipage}
+%
+The complete six-block run reported here was executed once with ReSCIA 0.7.3. Each new launch writes a distinct run directory. The archive retains the exact input, configuration, local models, donor identifiers and usage, stage diagnostics, final dataset, and verification reports. It also contains the package source needed to reproduce the version, independently of later repository changes.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECTION 5: COMPARATIVE EVALUATION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Comparative evaluation with CONCORD}
+\label{sec:results}
+
+\subsection{Reference results and common intervention criterion}
+
+The SCIA column below comes from the archived CONCORD/SCIA execution on the common frozen input, retained with its complete output and reports \citep{MassoliComparison}. The native executables are not rerun by the ReSCIA driver. The ReSCIA column comes from the new six-block execution and its exported records. The original SCIA configuration is retained. It uses greedy localization, with no active combinatorial refinement; ReSCIA uses \code{exact\_cover}. Both configurations follow the common block specification and final consistency requirements. The retrospective intervention measure counts original responses:
+%
+\begin{equation}
+ C_i^{(m)}=\sum_{j\in R}\mathbf 1\{y_{ij}^{(m)}\ne x_{ij}\},
+ \qquad |R|=71.
+ \label{eq:response-cost}
+\end{equation}
+%
+Here $x$ is the shared editing input and $y^{(m)}$ is a final output. Filling, blanking, or replacing a response each counts once. The identifier, end marker, and three auxiliaries are excluded. D12 and DX4 use the common presence/blank projection. Independent recomputation confirms that the SCIA total on that projection equals its original-response total, 41,891. ReSCIA's response total of 41,409 is computed on the same SCIA encoding and agrees with the reconstructed 71-response CSV. Internal localization can include auxiliary fields and fixity priorities. Its objective must therefore remain distinct from Equation~\ref{eq:response-cost}. The three auxiliary fields account for 9,480 additional changed cells in ReSCIA and 9,333 in SCIA. These derived-field changes are reported separately and do not enter Equation~\ref{eq:response-cost}.
+%
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{L{0.43\textwidth}L{0.23\textwidth}L{0.23\textwidth}}
+\toprule
+Control & SCIA reference & ReSCIA 0.7.3\\
+\midrule
+Partition order & P01--P06 & P01--P06\\
+Owner/context fixity & 0 / 9 & 0 / 9\\
+Localization & Greedy & Exact covering\\
+Additional localization costs & None & Unit costs\\
+Initial imputation mode & Restricted joint & Restricted joint\\
+Donor construction & Local valid records & Local valid records\\
+Donor reservoir capacity & 50,000 & 50,000\\
+Maximum donations per donor & 99,999 & 99,999\\
+Additional strata or matching keys & None & None\\
+Localization seed & 15,478,327 & 15,478,327\\
+Per-record localization time limit (s) & None & 120\\
+Full FH derivation before required correction & Yes & Yes\\
+\bottomrule
+\end{tabular}
+\caption{Examined configurations. A shared seed value is not a claim of identical
+random streams across programs or different localization algorithms.}
+\label{tab:controls}
+\end{table}
+\\
+%
+The ReSCIA runner permits 300 seconds for a required local derivation, 100,000 active edits, and 200,000 created edits. These are resource ceilings, not achieved closure sizes. Exact covering has a per-record allowance of 120 seconds; all localizations finish with proved optima. Six workers are used for exact localization; imputation retains recipient order and shared donor counters within each block. The reservoir capacity exceeds the number of records, so it does not truncate any stage's donor pool. The maximum recorded donor-use count in ReSCIA is six, well below the configured donation cap.
+
+\subsection{Admissibility and correction coverage}
+
+Both configurations restore consistency in all 10,500 initially inconsistent records (Table~\ref{tab:resolution}). All 19,500 initially valid records remain unchanged. There are no unresolved records or regressions, and the final data contain 30,000 admissible records. The correction population is identical for the two reported configurations, so their aggregate response costs have the same denominator.
+%
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Measure & SCIA & ReSCIA\\
+\midrule
+Input records & 30,000 & 30,000\\
+Initially valid & 19,500 & 19,500\\
+Initially invalid & 10,500 & 10,500\\
+Restored to admissibility & 10,500 & 10,500\\
+Unresolved & 0 & 0\\
+Regressions & 0 & 0\\
+Initially valid records changed & 0 & 0\\
+Correction coverage (\%) & 100.00 & 100.00\\
+\bottomrule
+\end{tabular}
+\caption{Consistency restoration under the common full-record specification.}
+\label{tab:resolution}
+\end{table}
+\\
+%
+The new output was checked independently in Python by reconstructing all domains and the 657 original incompatibilities, including the AND lists, from the archived fixed-width inputs. This verification used neither the saved R models nor ReSCIA's checking engine. Failed record--edit pairs decreased from 30,475 to zero; no out-of-domain value remained. Identifiers, positions outside the model, and the end marker were unchanged. The independently recomputed change counts agreed with the record diagnostics without discrepancies. The same audit verifies the SCIA export and the agreement of both reconstructed response files with their fixed-width representations, including auxiliaries recalculated from the original responses.
+
+\subsection{Block-level outcomes and imputation mechanisms}
+
+Table~\ref{tab:block-results} reports the actual incoming conditions and correction outcomes of ReSCIA. All six blocks require correction on this input and complete their full FH derivation before localization and imputation. P02 has 1,590 incoming inconsistent records after P01; its 235-edit closure is verified against the guarded union of the five metadata contexts.
+%
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrrrr}
+\toprule
+Block & Donors & Invalid & Resolved & Unresolved & Closure edits\\
+\midrule
+P01 & 19,894 & 10,106 & 10,106 & 0 & 74\\
+P02 & 28,410 & 1,590 & 1,590 & 0 & 235\\
+P03 & 28,844 & 1,156 & 1,156 & 0 & 182\\
+P04 & 28,971 & 1,029 & 1,029 & 0 & 305\\
+P05 & 29,290 & 710 & 710 & 0 & 49\\
+P06 & 29,385 & 615 & 615 & 0 & 15\\
+\bottomrule
+\end{tabular}
+\caption{ReSCIA processing by block. Donors and invalid records are recomputed
+on entry. All six required derivations complete. Closure sizes describe
+the ReSCIA representation, not an assumed identity of intermediate SCIA matrices.}
+\label{tab:block-results}
+\end{table}
+\\
+%
+Block-level counts overlap across records: one record can require interventions in several blocks. They must not be added to estimate the number of distinct corrected records. Incoming errors can also change after an upstream correction. For example, P04 has 1,029 invalid incoming records, whereas its isolated check on the original input has 8,887. This is why donor and recipient partitions must be constructed from the current data at each stage.
+%
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Block & Restricted joint & Enlarged joint & Sequential\\
+\midrule
+P01 & 10,106 & 0 & 0\\
+P02 & 1,207 & 326 & 57\\
+P03 & 721 & 435 & 0\\
+P04 & 637 & 392 & 0\\
+P05 & 702 & 8 & 0\\
+P06 & 615 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\caption{Successful ReSCIA imputation modes, counted as block--record events.}
+\label{tab:imputation-modes}
+\end{table}
+\\
+%
+Table~\ref{tab:imputation-modes} shows that all three imputation mechanisms were used. Restricted joint donation was sufficient for P01 and P06. Enlarged donation was used in P02--P05, and 57 P02 recipients required sequential treatment. No class-frequency forcing was recorded. Thus the examined input exercises several imputation branches, although it does not empirically exercise every optional support restriction or forcing mechanism. Final consistency was verified after each accepted correction and against the complete original specification at export.
+
+\subsection{Response changes and the scope of local certificates}
+
+ReSCIA changes 41,409 original response cells, compared with the archived SCIA total of 41,891. The difference is 482 cells, or 1.15\% of the SCIA total. The respective means over the 10,500 corrected records are 3.9437 and 3.9896, a difference of approximately 0.046 response changes per corrected record. Table~\ref{tab:costs} reports the distribution summaries, recomputed from the audited record-level outputs of both methods.
+%
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Measure & SCIA & ReSCIA\\
+\midrule
+Modified response cells & 41,891 & 41,409\\
+Mean per corrected record & 3.9896 & 3.9437\\
+Minimum & 1 & 1\\
+First quartile & 1 & 1\\
+Median & 1 & 1\\
+Third quartile & 2 & 2\\
+Maximum & 61 & 61\\
+\bottomrule
+\end{tabular}
+\caption{Modification costs under Equation~\ref{eq:response-cost}.}
+\label{tab:costs}
+\end{table}
+\\
+%
+For the six corrected blocks, the recorded localization and realized imputation costs meet the local certificate conditions for every successfully processed recipient. These are optima of the relevant completed local models, conditional on earlier fixed choices. They are not global certificates for the 10,500 corrected records. Initially valid records have global optimum zero because no positive-cost change is needed. The aggregate improvement cannot be attributed solely to solving the same local matrix more accurately. As soon as an earlier corrected value differs, the later incoming observations and donor composition can differ as well. Furthermore, the ReSCIA complete matrix is not asserted to have the same ordering or redundancy structure as a matrix generated by the historical executable. A controlled comparison of exact and greedy covering on one fixed matrix, such as the example in Section~\ref{sec:extensions}, answers a narrower algorithmic question. The complete audited outputs permit a paired description on the 10,500 records corrected by both methods: ReSCIA changes fewer response fields in 479 records, SCIA changes fewer in 126, and their costs are equal in 9,895. Equal costs do not imply equal replacement values: the complete corrected response vectors coincide in 1,431 records. These descriptive comparisons concern the observed executions and do not estimate variability over repeated runs.
+
+\subsection{Routing choices and substantive interpretation}
+
+The residency field D3C illustrates how a low-cost local choice can affect later requirements. In the implemented specification, category zero terminates the interview. Both reported configurations change D3C from one to zero in the illustrative records 869 and 2,977. Both leave Q3 blank and introduce respectively 28 and 25 original response changes. These values were checked in both audited exports. The same gate decision can therefore have different total intervention costs depending on the remaining answers in a record. Passing the edits does not establish which residency response is true. Reliability information can be expressed through fixity or localization costs, but doing so changes the specified editing problem. Such controls should be applied consistently in any subsequent comparison rather than inferred from the outcome one prefers.
+
+\subsection{Recorded computation and execution environments}
+
+The ReSCIA run used R 4.4.3 under Windows 11 x64 (build 26300), with six localization workers. The archived SCIA run records the same R and Windows versions. ReSCIA measured 127.00 seconds from preflight through the six correction stages and 23.69 seconds for final verification, export, and comparison, giving 150.69 seconds for these recorded scopes together. Package compilation, ZIP creation, and the independent Python audit are outside that total. The six required full local derivations were computed without cache reuse and took 2.86 seconds, with a further 1.65 seconds for the exact P02 equivalence check. Exact localization took 19.66 seconds, imputation 55.72 seconds, stage verification 5.03 seconds, and preflight 36.64 seconds. Other bookkeeping contributes to the runner total. The SCIA archive records 3.43 seconds for derivation, 12.20 seconds for GENIMP including localization, and 47.11 seconds for its recorded native processing phases. Its pipeline total of 131.92 seconds includes surrounding orchestration and output operations; input preverification (9.84 seconds) and the separate independent verification and comparison (136.81 seconds) are reported outside that scope. Table~\ref{tab:times} retains the phase boundaries.
+%
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lL{0.59\textwidth}r}
+\toprule
+Software & Recorded phase & Seconds\\
+\midrule
+SCIA & Implicit-edit derivation, sum across blocks & 3.43\\
+SCIA & Imputation phase, including its localization & 12.20\\
+SCIA & Sum of recorded native processing phases & 47.11\\
+ReSCIA & Full FH derivations required for correction & 2.86\\
+ReSCIA & Exact localization and imputation & 75.38\\
+ReSCIA & Runner through export verification and comparison & 150.69\\
+\bottomrule
+\end{tabular}
+\caption{Descriptive timings. Measurement boundaries differ;
+overlapping rows within one software must not be added.}
+\label{tab:times}
+\end{table}
+\\
+%
+These measurements document execution, rather than a controlled speed comparison. Although the recorded R and operating-system versions agree, the phase boundaries are not interchangeable. In particular, SCIA's GENIMP combines localization and imputation, whereas ReSCIA measures them separately; surrounding verification is also timed differently. The archives do not establish matched hardware and repeated benchmark conditions. An overall speed ratio would therefore require a separately aligned timing protocol.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECTION 6: DISCUSSION
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Discussion and reproducibility}
+\label{sec:discussion}
+
+\subsection{What the comparison establishes}
+
+The application establishes that ReSCIA can process the archived categorical editing problem with the same six owner blocks and fixed contexts used by SCIA, restore consistency in every initially inconsistent record, and preserve the initially valid records. It provides verified intervention counts and records which local derivations and imputation mechanisms were actually used. This is evidence for the examined implementation and configuration, not a universal ordering of editing systems. The comparison does not establish equality in mean over repeated random executions. It contains one execution per configuration, with different localization algorithms and no claim of synchronized random streams. Greedy tie-breaking, donor scanning, and forcing can affect outputs, while exact optimization can also admit several equal-cost solutions. Repeated-execution studies would need to specify which random mechanisms are varied, retain the same experimental controls, and compare the resulting variability. Establishing practical equivalence would require an explicit equivalence margin; a nonsignificant difference would not establish it. The greedy option supports a further compatibility experiment with ReSCIA's localization strategy aligned to the historical strategy. The routine-level fixtures already verify specific historical behavior on identical covering matrices. Extending that result to the complete application would additionally require checking generated edits, incoming records, donor policies, and the randomness actually consumed by each implementation.
+
+\subsection{Local exactness, global minimum change, and information preservation}
+
+For dependent blocks, let $a_{<k}$ denote the earlier accepted decisions. The local optimum in block $k$ is conditional on $a_{<k}$. Choosing each block's cheapest feasible intervention does not generally minimize the total cost over all alternative earlier decisions. In particular,
+%
+\begin{equation}
+  \sum_k C_k^\star(x\mid a_{<k})
+  \quad\text{does not in general certify}\quad
+  \min_{y\in\mathcal F(x)} C(y\mid x),
+  \label{eq:conditional-local}
+\end{equation}
+%
+where $\mathcal F(x)$ is the common full-record admissible set and the same charged coordinates and restrictions must be used on both sides. A simple illustration uses an initial record $(A,B,C)=(0,1,1)$, a first block owning A, and a second block owning B and C. Suppose the only incompatibilities are $(A=0,B=1)$ and $(A=0,C=1)$. The first block can keep A at zero with no local cost; the second then changes B and C, at cost two. Changing A to one instead repairs the full record at cost one. Both A values admit a suffix completion. A logical support message therefore cannot select between them on the basis of future change cost. Even a small separator can carry this dependence. An independent global optimization audit must use the intended full-record constraints, priorities, and response-cost convention. No such audit was performed for the corrected FL525 records in this comparison. Feasibility, local optimality, and global optimality accordingly remain different diagnostic properties. Minimum change also differs from reconstruction accuracy. A parsimonious correction can select a different eligible population or alter an association of substantive interest. Donor transfer introduces observed combinations into replacement values, but it does not guarantee exact preservation of distributions or the recovery of true responses. Studies with a compatible known reference can assess recovery and downstream statistical effects separately from intervention counts.
+
+\subsection{Implementation validation and practical scope}
+
+The versioned package documents eight regression groups covering classical editing, general release behavior, parallel processing, hierarchy, adaptive support, symbolic FH equivalence, conditional compatibility, and original Fortran fixtures. The release record reports 14,949 checks or cases, including 400 synthetic covering fixtures evaluated against the original INSMIN/RANDU routines. The reference and optimized derivators are also checked against exhaustive completion and covering oracles on small models. These finite checks support implementation correctness within their examined scope. The version 0.7.3 source passed its documented Linux build and package check. Four tutorials are supplied in English and Italian, for eight installed vignette outputs. Continuous-integration workflows are configured for Linux, Windows, and macOS; configuration alone is not evidence that every external platform and optional backend has been exercised in this empirical application. The portable R examples printed in this article were executed against version 0.7.3, and the complete case-study export received the independent audit described above. Practical limitations remain. The model requires finite categorical domains; large discretized quantities can increase computation. Exact covering and complete-edit generation can exceed finite resources. Donor or marginal-support restrictions can prevent an admissible imputation even when logical completion exists. Systematic error treatment, cross-record constraints, and the complete CONCORD graphical environment are outside the classical categorical workflow evaluated here. These limits delimit the software's use rather than being resolved by the success of one synthetic application.
+
+\subsection{Reproducing the software examples and application}
+%
+The accompanying source archive contains this manuscript, the tested R examples, and the frozen-input experiment. The complete Windows results are retained in \code{RISULTATI\_RESCIA\_CONCORD\_20261230\_111540.zip}, with ReSCIA run identifier \code{RESTART\_20261230\_111253\_82528}. The experiment includes both the valid synthetic reference and the altered input, versioned package source, fixed-block specification, driver, SCIA baseline, output data, and detailed reports. These inputs are identical to those used in the corresponding SSPICE comparisons. The principal application files are listed in Table~\ref{tab:reproducibility}. The exported DAT file is the common categorical representation; a separate reconstructed CSV contains all 71 original response fields, the identifier, and the interview-end marker. Re-reading these exports is part of the driver, and the independent Python verifier reconstructs the original domains and edits separately. Complete inputs and outputs distinguish the package's internal status from final admissibility and permit the paired cost audit. The software and application materials are maintained in the ReSCIA repository at \url{https://github.com/pimassol/ReSCIA}.
+%
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{L{0.45\textwidth}L{0.47\textwidth}}
+\toprule
+Artifact & Reproducibility role\\
+\midrule
+\code{PARTIZIONI\_PAPER.csv} &
+Owner membership, context, and fixed-field policy\\
+\code{INPUT\_HASHES.csv} &
+Identity of the archived editing inputs\\
+\code{CONFIGURATION.txt}, RDS &
+Effective controls and package execution settings\\
+\code{R\_SESSION.txt} &
+R and operating-system information\\
+\code{PARTITION\_REPORT.csv} &
+Incoming donors, invalid records, closure status, and timing\\
+\code{RULE\_ASSIGNMENT.csv} &
+Unique assignment of all original edits\\
+\code{DIAGNOSTICA\_RECORD\_RESCIA.csv} &
+Final validity, response changes, and certificate scope\\
+\code{DATI\_CORRETTI\_RESCIA.dat} &
+Final fixed-width categorical dataset\\
+\code{INDEPENDENT\_VALIDATION.json} &
+Independent audit of both outputs, identifiers, and costs\\
+Per-block RDS and CSV files &
+Completed local models, recipients, donor usage, and
+imputation outcomes\\
+\bottomrule
+\end{tabular}
+\caption{Selected artifacts in the archived six-block experiment.}
+\label{tab:reproducibility}
+\end{table}
+%
+The experiment does not require confidential survey microdata:
+its records are synthetic. Reusing the questionnaire
+representation does not imply that every survey instruction or
+every substantive editing application has been validated by the
+present experiment. Metadata audits and application-specific
+checks remain part of deploying an editing workflow.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% SECTION 7: CONCLUSIONS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Conclusions}
+\label{sec:conclusions}
+
+ReSCIA makes the categorical SCIA editing sequence available through documented R interfaces and a compiled C++17 engine. It retains domain and incompatibility metadata, complete-edit derivation, fixity controls, and SCIA-style donor imputation, while exposing exact weighted localization, configurable resources, parallel execution, and explicit diagnostics. Executable examples show how these components connect, and distinguish the field-selection objective from the construction and interpretation of replacement values. With the same six ordered editing blocks as the archived SCIA reference, ReSCIA restores consistency in all 10,500 initially inconsistent records and leaves every initially valid record unchanged. Its 41,409 response modifications compare with 41,891 in the reference configuration. Independent verification confirms the final domains, original edits, identifiers, and intervention counts. The results characterize the examined exact-local and greedy-local configurations; they do not certify a global minimum for the partitioned correction or establish equivalence over repeated executions. The combination of inspectable metadata, separable processing stages, documented compatibility boundaries, and retained verification artifacts supports practical renewal of existing SCIA applications. Additional questionnaires, controlled localization comparisons, repeated-execution experiments, and matched runtime benchmarks can extend the evidence supplied by this application.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% APPENDICES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\appendix
+
+\section{Public interfaces and returned objects}
+\label{app:interfaces}
+
+Table~\ref{tab:api} groups the public functions by their role. The classical interfaces are the primary workflow documented in this article. The general direct-completion interfaces are additional tools: they model candidate replacement values directly and do not have the same derivation precondition as classical covering. Their availability should not be confused with their use in the reported comparison. \small
+%
+\begin{longtable}{L{0.46\textwidth}L{0.46\textwidth}}
+\caption{Public ReSCIA interfaces used or discussed in this article.}
+\label{tab:api}\\
+\toprule
+Interface & Principal purpose or result\\
+\midrule
+\endfirsthead
+\toprule
+Interface & Principal purpose or result\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\code{scia\_schema()}, \code{scia\_edit()} & Finite domains, fixity, keys, matching, and named incompatibility conditions\\
+\code{scia\_compile()}, \code{scia\_minset()} & Compiled predicates and normalization of the edit family\\
+\code{scia\_check()} & Record validity, failed edits, and out-of-domain fields\\
+\code{scia\_derive\_classic()} & Full classical derivation or an explicit incomplete model\\
+\code{scia\_localize\_classic()} & Exact or historical greedy field covering on a suitable completed family\\
+\code{scia\_impute\_classic()} & Restricted, enlarged, and sequential imputation with donor and forcing diagnostics\\
+\code{scia\_run\_classic()} & Orchestrated derivation, covering, imputation, and final checks\\
+\code{scia\_prepare\_partitions()} & Verified metadata-only local derivations and separator supports\\
+\code{scia\_partition\_hierarchy()} & Proposed owner blocks, bags, and rule coverage; structural planning alone is not completed derivation\\
+\code{scia\_read\_vardom()}, \code{scia\_read\_rules()} & Individual domain and incompatibility import\\
+\code{scia\_read\_lists()}, \code{scia\_read\_varfix()} & Lists, fixity, donor keys, and matching metadata\\
+\code{scia\_read\_parameters()} & Legacy imputation parameters\\
+\code{scia\_read\_project()}, \code{scia\_write\_project()} & Complete legacy project import and inspectable exports\\
+\code{scia\_read\_data()}, \code{scia\_write\_data()} & Fixed-width records, blank conventions, and raw-record templates\\
+\code{scia\_report()}, \code{scia\_example()} & Summary and variable reports; an installed synthetic example\\
+\code{scia\_derive()}, \code{scia\_derive\_parallel()} & Additional derivation interfaces and parallel derivation control\\
+\code{scia\_localize()}, \code{scia\_feasible()} & Direct categorical optimization and logical-completion diagnostics\\
+\code{scia\_impute()}, \code{scia\_run()} & Additional direct-completion editing interfaces\\
+\code{scia\_localize\_parallel()}, \code{scia\_run\_parallel()}, \code{scia\_run\_hierarchical()} & Additional parallel and hierarchical interfaces with their documented preparation and certificate policies\\
+\end{longtable}
+%
+\normalsize A \code{scia\_model} contains its schema, original edits, active representation, and derivation information. A \code{scia\_check} contains the validity vector and violation diagnostics. Classical localization returns per-record selected fields, cost, status, and search information. A \code{scia\_result} retains the original and corrected data, before/after checks, record diagnostics, and donor-use information. A partition preparation object additionally records plans, local models, messages, attempts, and completion audits. For partitioned results, \code{local\_cost\_certified} and \code{certified} have different scopes: the former concerns the conditional local problems, whereas the latter requires the applicable global certification conditions. The companion fixed-plan experiment uses correspondingly explicit fields \code{ottimi\_condizionati\_locali\_certificati} and \code{ottimo\_globale\_certificato} in its final report. Reading a certificate without its model, charged coordinates, and retained-field policy can misstate what has actually been proved.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% COMPUTATIONAL DETAILS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Computational details}
+%
+\newcommand{\ReSCIAConcordURL}{%
+https://www.istat.it/en/classifications-and-tools/%
+methods-and-software-of-the-statistical-process/process-phase/%
+detection-and-treatment-of-measurement-errors-and-imputation-of-%
+partial-non-responses/concordjava/%
+}
+%
+The ReSCIA execution reported in this article used \proglang{R}~4.4.3
+on Windows 11 x64 (build 26300) and \pkg{ReSCIA}~0.7.3. The package source is
+distributed under GPL version 3 or later and is available at
+\url{https://github.com/pimassol/ReSCIA} \citep{ReSCIAsoftware}. The
+versioned source package used in this study is included in the
+accompanying reproducibility archive. CONCORDJava, including its SCIA
+module and documentation, is available from Istat at
+\expandafter\url\expandafter{\ReSCIAConcordURL}
+\citep{IstatConcordJava}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% REFERENCES
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{thebibliography}{99}
+
+\bibitem[Buglielli et~al.(2022)]{BuglielliEtAl2022}
+Buglielli, M. T., R. Filippini, and S. Rosati (2022).
+\emph{The SCIA system implementing the Fellegi and Holt methodology compared to
+the recent R packages}. Paper presented at the UNECE Expert Meeting on Statistical
+Data Editing, 3--6 October 2022, virtual meeting.
+\url{https://unece.org/sites/default/files/2022-10/SDE2022_S1a_Italy_Rosati_SCIA_D.pdf}.
+
+\bibitem[Chen(1998)]{Chen1998}
+Chen, B.-C. (1998). \emph{Set Covering Algorithms in Edit Generation}.
+Statistical Research Report Series RR98/06. U.S. Bureau of the Census.
+\url{https://www.census.gov/content/dam/Census/library/working-papers/1998/adrm/rr98-06.pdf}.
+
+\bibitem[Chv{\'a}tal(1979)]{Chvatal1979}
+Chv{\'a}tal, V. (1979). A greedy heuristic for the set-covering problem.
+\emph{Mathematics of Operations Research}, 4(3), 233--235.
+\url{https://doi.org/10.1287/moor.4.3.233}.
+
+\bibitem[de Jonge and van der Loo(2025)]{editrulesSoftware}
+de Jonge, E., and M. P. J. van der Loo (2025).
+\emph{editrules: Parsing, Applying, and Manipulating Data Cleaning Rules}.
+R package version 2.9.6.
+\url{https://doi.org/10.32614/CRAN.package.editrules}.
+
+\bibitem[de Waal et~al.(2011)]{deWaal2011}
+de Waal, T., J. Pannekoek, and S. Scholtus (2011).
+\emph{Handbook of Statistical Data Editing and Imputation}.
+John Wiley \& Sons, Hoboken.
+\url{https://doi.org/10.1002/9780470904848}.
+
+\bibitem[Fellegi and Holt(1976)]{FellegiHolt1976}
+Fellegi, I. P., and D. Holt (1976). A systematic approach to automatic edit
+and imputation. \emph{Journal of the American Statistical Association},
+71(353), 17--35. \url{https://doi.org/10.1080/01621459.1976.10481472}.
+
+\bibitem[Ipsos European Public Affairs(2023)]{FL525Questionnaire}
+Ipsos European Public Affairs (2023).
+\emph{Flash Eurobarometer 525: Monitoring the Level of Financial Literacy in
+the EU}. Basic bilingual questionnaire, March--April 2023.
+GESIS study identifier ZA7985.
+\url{https://europa.eu/eurobarometer/surveys/detail/2953}.
+
+\bibitem[Istat(2004)]{Istat2004}
+Istituto Nazionale di Statistica (2004). \emph{CONCORD V. 1.0: Controllo e
+correzione dei dati. Manuale utente e aspetti metodologici}.
+Edited by E. Riccini Margarucci, with the collaboration of G. Barcaroli.
+Tecniche e strumenti, 1/2004. Istat, Rome.
+\url{https://www.istat.it/en/files/2011/03/manualeconcord.pdf}.
+
+\bibitem[Istat(2014)]{IstatConcordJava}
+Istituto Nazionale di Statistica (2014).
+\emph{CONCORDJava: CONtrollo e CORrezione dei Dati, versione con interfaccia Java}.
+Software and technical documentation, version 2.2, release 10 June 2014.
+\url{https://www.istat.it/classificazioni-e-strumenti/metodi-e-software-del-processo-statistico/fase-di-elaborazione/individuazione-e-trattamento-degli-errori-di-misura-e-delle-mancate-risposte-parziali/concordjava/}.
+
+\bibitem[Massoli(2026a)]{MassoliComparison}
+Massoli, P. (2026a). \emph{Data Consistency and Minimal Change in Rule-Based
+Editing: A Comparative Study}. Preprint, arXiv:2612.19290.
+\url{https://arxiv.org/abs/2612.19290}.
+
+\bibitem[Massoli(2026b)]{ReSCIAsoftware}
+Massoli, P. (2026b). \emph{ReSCIA: An R-Based Evolution of SCIA for Statistical
+Data Editing and Imputation}. R package version 0.7.3.
+\url{https://github.com/pimassol/ReSCIA}.
+
+\bibitem[Massoli(2026c)]{SSPICEpaper}
+Massoli, P. (2026c). \emph{SSPICE: A Systematic Skip-Pattern Integrity and
+Consistency Engine for Data Editing in R}. Preprint, arXiv:2612.18994.
+\url{https://arxiv.org/abs/2612.18994}.
+
+\bibitem[van der Loo and de Jonge(2021)]{vanDerLooDeJonge2021}
+van der Loo, M. P. J., and E. de Jonge (2021). Data validation infrastructure
+for R. \emph{Journal of Statistical Software}, 97(10), 1--31.
+\url{https://doi.org/10.18637/jss.v097.i10}.
+
+\end{thebibliography}
+\end{document}

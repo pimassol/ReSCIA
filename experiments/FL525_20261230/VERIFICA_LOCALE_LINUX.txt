@@ -1,0 +1,40 @@
+VERIFICA FUNZIONALE LOCALE - LINUX - 30 DICEMBRE 2026
+
+Pacchetto preparato dai sorgenti ReSCIA 0.7.3 contenuti nello ZIP dell'utente.
+93 file sorgente confrontati byte per byte con il sottoalbero GitHub dello ZIP.
+Installazione da sorgente C++17 in una nuova libreria isolata: superata.
+Lancio tramite AVVIA_RESCIA_CONFRONTO.R in un processo R separato: superato.
+
+Due esecuzioni complete sui 30000 record hanno prodotto DATI e CSV finali
+identici byte per byte. La seconda usa i sorgenti del pacchetto consegnato.
+
+Input: 19500 coerenti, 10500 incoerenti; riferimento originale: 30000 coerenti.
+Tutte le 657 regole esplicite e tutti i 75 domini coincidono con il modello
+del confronto SCIA concluso. Le sei partizioni e le fissita' coincidono.
+P02: cinque contesti ricavati da tutti i 98010 stati P01, 1711 ammessi.
+Chiusura completa della loro unione verificata per doppia inclusione esatta.
+Localizzazione: sei processi distinti per ogni partizione, tramite doParallel.
+Tutte le localizzazioni concluse con status optimal e certificato locale.
+
+Esito locale:
+                  ReSCIA       CONCORD/SCIA archiviato
+Risolti           10500        10500
+Irrisolti             0            0
+Regressioni           0            0
+Celle risposta    41409        41891
+Variabili            71           71
+
+Output ReSCIA: tutti i 30000 record ammissibili per i quattro controlli
+(ReSCIA, cubi R originali, Horn, risposte con VAUX ricalcolate).
+Le tre VAUX esportate coincidono con quelle ricalcolate dalle risposte.
+Nessun record inizialmente coerente e' stato alterato. END_INTERVIEW invariato.
+Esportazione vettoriale DATI: identica byte per byte alla funzione del pacchetto
+su tutti i 30000 record; presentazioni numeriche con zeri, mancanti con spazi.
+
+Questi sono controlli funzionali Linux. Il nuovo run sul PC Windows serve
+per verificare l'ambiente di destinazione e raccogliere i tempi del confronto.
+I tempi locali non sono stati inseriti nel pacchetto come benchmark del paper.
+I certificati di minimo costo sono locali, condizionati ai contesti fissati,
+e non rappresentano una certificazione dell'ottimo globale sulle 71 risposte.
+
+GitHub non e' stato modificato. Questo confronto appartiene a ReSCIA.

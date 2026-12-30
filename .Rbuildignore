@@ -13,3 +13,5 @@
 ^build$
 ^.*\.tar\.gz$
 ^.*\.Rcheck$
+^experiments$
+^paper$

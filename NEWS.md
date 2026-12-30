@@ -1,5 +1,10 @@
 # ReSCIA 0.7.3
 
+* 30 December 2026: added the frozen-input six-partition ReSCIA-CONCORD/SCIA
+  experiment, both synthetic inputs, complete audited Windows results and the
+  updated manuscript. Refreshed bilingual case-study documentation; the R/C++
+  engine is unchanged.
+
 * Added full English versions of all four explanatory vignettes, including
   translated tables, example object names and output labels.
 * Retained the four Italian vignettes and declared the language of each guide.

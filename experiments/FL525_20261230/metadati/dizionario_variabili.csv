@@ -1,0 +1,77 @@
+variabile;ruolo;descrizione;dominio_originale;mancanti
+ID_RECORD;technical;Identificativo numerico univoco;1..2147483647;blank solo se non somministrata
+D1;response;"Eta in anni; soglia nel PDF: 15";0..120;blank solo se non somministrata
+VAUX_AGE;auxiliary;"1 eta>=15; 2 eta<15";1,2;blank solo se non somministrata
+D2;response;Genere dichiarato;1,2,3,4;blank solo se non somministrata
+D3A_HOME;response;Nazionalita del paese intervista selezionata;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3A_OTHER;response;Altra nazionalita selezionata;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3A_REF;response;Rifiuto alla nazionalita;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+VAUX_D3B;auxiliary;"1 altre nazionalita selezionate; 2 non selezionate";1,2;blank solo se non somministrata
+D3B_1;response;Nazionalita D3B: Belgian;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_2;response;Nazionalita D3B: Danish;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_3;response;Nazionalita D3B: German;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_4;response;Nazionalita D3B: Greek;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_5;response;Nazionalita D3B: Spanish;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_6;response;Nazionalita D3B: Finnish;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_7;response;Nazionalita D3B: French;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_8;response;Nazionalita D3B: Irish;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_9;response;Nazionalita D3B: Italian;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_10;response;Nazionalita D3B: Luxembourgish;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_11;response;Nazionalita D3B: Dutch;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_12;response;Nazionalita D3B: Austrian;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_13;response;Nazionalita D3B: Portuguese;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_14;response;Nazionalita D3B: Swedish;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_31;response;Nazionalita D3B: Bulgarian;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_32;response;Nazionalita D3B: Cyprian;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_33;response;Nazionalita D3B: Czech;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_34;response;Nazionalita D3B: Estonian;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_35;response;Nazionalita D3B: Hungarian;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_36;response;Nazionalita D3B: Latvian;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_37;response;Nazionalita D3B: Lithuanian;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_38;response;Nazionalita D3B: Maltese;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_39;response;Nazionalita D3B: Polish;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_40;response;Nazionalita D3B: Romanian;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_41;response;Nazionalita D3B: Slovak;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_42;response;Nazionalita D3B: Slovenian;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_46;response;Nazionalita D3B: Croatian;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_998;response;Nazionalita D3B: Other;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D3B_999;response;Nazionalita D3B: Refusal;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+VAUX_NAT;auxiliary;"1 nazionalita paese intervista; 2 altra UE; 3 nessuna UE";1,2,3;blank solo se non somministrata
+D3C;response;Residenza permanente nel paese intervista;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+D12;response;"Codice territoriale nazionale, non specificato nel modello; sola presenza";text/presence;blank solo se non somministrata
+Q1;response;Autovalutazione conoscenze finanziarie;1,2,3,4,5,998;blank solo se non somministrata
+Q2;response;Quiz: interesse composto;1,2,3,4;blank solo se non somministrata
+Q3;response;Quiz: inflazione;1,2,3,4;blank solo se non somministrata
+Q4;response;Quiz: tassi e prezzi obbligazioni;1,2,3,4;blank solo se non somministrata
+Q5;response;Quiz: rendimento e rischio;1,2,3,4;blank solo se non somministrata
+Q6;response;Quiz: diversificazione;1,2,3,4;blank solo se non somministrata
+Q7_1;response;Valuta la sostenibilita prima di acquistare;1,2,3,4,998;blank solo se non somministrata
+Q7_2;response;Controlla le spese;1,2,3,4,998;blank solo se non somministrata
+Q7_3;response;Stabilisce obiettivi finanziari a lungo termine;1,2,3,4,998;blank solo se non somministrata
+Q8;response;Riserva finanziaria dopo perdita reddito;1,2,3,4,5,998;blank solo se non somministrata
+Q9_1;response;Prodotti Q9: Private pension;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+Q9_2;response;Prodotti Q9: Life insurance;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+Q9_3;response;Prodotti Q9: Non-life insurance;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+Q9_4;response;Prodotti Q9: Mortgage/home loan;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+Q9_5;response;Prodotti Q9: Other consumer loan;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+Q9_6;response;Prodotti Q9: Investment product;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+Q9_7;response;Prodotti Q9: Crypto-securities;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+Q9_8;response;Prodotti Q9: None;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+Q9_998;response;Prodotti Q9: Do not know/prefer not to answer;0,1;"blank solo se non somministrata; 0/1 per ogni casella se somministrata"
+Q10;response;Fiducia nella disponibilita economica in pensione;1,2,3,4,998;blank solo se non somministrata
+Q11;response;Agio con servizi finanziari digitali;1,2,3,4,998;blank solo se non somministrata
+Q12;response;998 convenzione tecnica per non so: codice assente nel PDF;1,2,3,4,997,998;blank solo se non somministrata
+DX1;response;Responsabile decisioni monetarie quotidiane;1,2,3;blank solo se non somministrata
+D4;response;"Eta fine studi 0..120 oppure 996,997,998,999; edit di dominio";0..999;blank solo se non somministrata
+DX4;response;"Titolo di studio: codifica nazionale non specificata; sola presenza";text/presence;blank solo se non somministrata
+DX2A;response;Periodicita del reddito conosciuta;1,2,3,998,999;blank solo se non somministrata
+DX2B;response;"Convenzione: classi di reddito 1..10; 998 non so; 999 rifiuto";1,2,3,4,5,6,7,8,9,10,998,999;blank solo se non somministrata
+D5A;response;Condizione professionale principale;1,2,3,4,999;blank solo se non somministrata
+D5B;response;Dettaglio lavoro autonomo;1,2,3,4,5,999;blank solo se non somministrata
+D5C;response;Dettaglio lavoro dipendente;6,7,8,9,10,11,12,999;blank solo se non somministrata
+D5D;response;Dettaglio lavoro manuale;13,14,15,16,999;blank solo se non somministrata
+D5E;response;Dettaglio inattivita professionale;17,18,19,20,21,999;blank solo se non somministrata
+D13;response;Tipo di area di residenza;1,2,3;blank solo se non somministrata
+D22;response;"Conteggio intero 0..997; 998 non so; 999 rifiuto";0..999;blank solo se non somministrata
+D23;response;"Conteggio intero 0..997; 998 non so; 999 rifiuto";0..999;blank solo se non somministrata
+END_INTERVIEW;technical;Sentinella presente anche nelle interviste interrotte;1;blank solo se non somministrata

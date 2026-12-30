@@ -7,3 +7,6 @@
 *.yaml text eol=lf
 *.yml text eol=lf
 *.rds binary
+# Preserve the byte identity of frozen experiment files across operating systems.
+experiments/FL525_20261230/** -text -eol whitespace=-trailing-space,-space-before-tab,cr-at-eol
+paper/sn-jnl.cls -text -eol -diff

@@ -86,6 +86,29 @@ e dei supporti simbolici fra partizioni.
 Il caso FL525 e' documentato con risultati aggregati in `docs/VALIDATION.md`.
 La cartella operativa originale conserva input, correzioni e checkpoint.
 
+## FL525: confronto su input congelato, 30 dicembre 2026
+
+Il run Windows del 30 dicembre 2026 usa **ReSCIA 0.7.3**, le stesse sei
+partizioni ordinate di CONCORD/SCIA, 75 campi modellati e 657 edit espliciti.
+L'input congelato contiene 30.000 record: 19.500 inizialmente coerenti e
+10.500 incoerenti. Il riferimento sintetico originale e' interamente coerente,
+viene conservato per la verifica e non entra nella correzione o nei donatori.
+
+Entrambi i metodi correggono tutti i 10.500 record incoerenti, senza irrisolti,
+regressioni o modifiche ai record gia' coerenti. ReSCIA modifica 41.409 celle
+di risposta e CONCORD/SCIA 41.891, contando tutte le 71 risposte; le modifiche
+alle ausiliarie sono riportate separatamente. Tutte le sei derivazioni FH
+richieste sono complete. P02 usa gli stessi cinque contesti fissi ammessi dai
+metadati del run SCIA nativo. La localizzazione esatta usa sei worker; l'unica
+imputazione ordinata per blocco conserva il serbatoio locale senza dividerlo.
+
+L'[esperimento completo e riproducibile](https://github.com/pimassol/ReSCIA/tree/main/experiments/FL525_20261230) comprende entrambi i dataset,
+l'input nativo, i sorgenti del pacchetto, i programmi, gli output Windows,
+la baseline SCIA e una verifica indipendente Python. I certificati sono locali,
+condizionati ai valori gia' fissati, e non certificano l'ottimo globale dei
+blocchi dipendenti. I precedenti run RSCIA 0.7.0 restano documentati in
+`docs/VALIDATION.md` come esperimenti storici su input diverso.
+
 ## Completezza e minimo cambiamento
 
 `closure_scope="full"` deriva la chiusura dell'intero blocco.

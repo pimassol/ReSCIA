@@ -1,0 +1,7 @@
+partizione,sorgente,raccordo_finale,variabili_da_correggere,variabili_fisse_da_precedenti,variabili_totali_VARDOM,regole,liste_AND,campi_fissi_precedenti
+1,D1,VAUX_D3B,7,0,8,29,0,
+2,VAUX_D3B,VAUX_NAT,30,4,35,266,3,VAUX_AGE;D3A_HOME;D3A_REF;VAUX_D3B
+3,VAUX_NAT,Q8,12,3,16,93,0,VAUX_AGE;D3A_REF;VAUX_NAT
+4,Q8,DX2B,17,5,23,142,0,VAUX_AGE;D3A_REF;VAUX_NAT;D3C;Q8
+5,DX2B,D13,6,5,12,115,0,VAUX_AGE;D3A_REF;VAUX_NAT;D3C;DX2B
+6,D13,END_INTERVIEW,2,5,8,12,0,VAUX_AGE;D3A_REF;VAUX_NAT;D3C;D13

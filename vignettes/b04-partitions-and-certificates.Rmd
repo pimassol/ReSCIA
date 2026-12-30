@@ -170,19 +170,26 @@ Use new caches and checkpoints when moving from RSCIA to ReSCIA.
 
 ## The documented FL525 case study
 
-The Windows run of 19 December 2026, performed with **RSCIA 0.7.0**, used
-75 variables and 657 explicit edits. Nine partitions, with at most ten
-owned and 34 total fields, corrected all 13,774 initially inconsistent
-records. The final dataset contains 30,000 valid records, 70,541 changed
-cells and zero unresolved records. All 16,226 initially valid records
-remain unchanged.
+The Windows run of 30 December 2026 uses **ReSCIA 0.7.3**, the same six
+ordered partitions as CONCORD/SCIA, 75 modeled fields and 657 explicit edits.
+Its frozen input contains 30,000 records: 19,500 initially valid and 10,500
+initially inconsistent. A separate, fully valid synthetic reference is retained
+for validation and is not supplied as a correction target or donor pool.
 
-An independent check of the exported files evaluated every domain and all
-657 original explicit edits. Corrected records retain conditional local
-certification; initially valid records are globally optimal at zero cost.
-These are historical results, rather than a new FL525 run of the ReSCIA
-version containing this vignette. See `docs/VALIDATION.md` in the repository
-for provenance and package checks.
+Both methods correct all 10,500 inconsistent records, with no unresolved
+records or regressions and no changes to initially valid records. ReSCIA changes
+41,409 original response cells and CONCORD/SCIA 41,891, counted over all 71
+responses. Auxiliary changes are reported separately. All six required FH
+derivations complete; P02 uses the same five metadata-admitted fixed contexts
+as the native SCIA run. Exact localization uses six workers; one ordered
+imputation per block retains the unsplit local donor pool.
+
+The [complete reproducible experiment](https://github.com/pimassol/ReSCIA/tree/main/experiments/FL525_20261230) contains both frozen datasets,
+the native input, package source, scripts, complete Windows outputs, SCIA
+baseline and an independent Python audit. Local certificates concern the
+completed block under fixed incoming values; they do not certify a global
+minimum across dependent blocks. Earlier RSCIA 0.7.0 runs remain documented
+in `docs/VALIDATION.md` as historical experiments with different input.
 
 ## References
 

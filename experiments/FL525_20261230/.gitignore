@@ -1,0 +1,4 @@
+.Rlib/
+ULTIMO_RUN.txt
+runs/*
+!runs/RESTART_20261230_111253_82528/

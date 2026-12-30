@@ -1,0 +1,6 @@
+list(algorithm = "exact_cover", workers = 6L, chunk_size = 20L, 
+    progress_records = 600L, legacy_seed = 15478327L, derivation_time_limit = 300, 
+    max_edits = 100000L, max_created = 200000L, cover_time_limit = 120, 
+    imputation = "all", reservoir_size = 50000L, max_donations = 99999L, 
+    source = list(package_md5 = "1203ef482a14bb061376a83aed7e941e", 
+        R = "R version 4.4.3 (2025-02-28 ucrt)", platform = "x86_64-w64-mingw32"))

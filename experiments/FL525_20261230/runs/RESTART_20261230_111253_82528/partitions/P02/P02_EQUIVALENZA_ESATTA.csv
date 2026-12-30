@@ -1,0 +1,2 @@
+"method","source_in_closure","closure_in_source","original_guarded_cubes","complete_closure_cubes","source_search_nodes","closure_search_nodes","seconds"
+"exact_mutual_inclusion_finite_domain_search",TRUE,TRUE,874,235,291,874,1.65000000000001

@@ -1,0 +1,15 @@
+Frozen input: FL525_30000.csv and FL525_30000_riferimento_SSPICE.csv from SSPICE_RESTART_20261228.
+The reference is used only for validation; never as donors or a correction target.
+CONCORD/SCIA baseline: RISULTATI_SCIA_GERARCHICO_20261229_231422_65380 (Windows).
+Same six ordered variable partitions, domain metadata, explicit edits and incoming fixed contexts.
+P02 uses all five contexts admitted by exhaustive P01 metadata validation, retaining all guards and domains.
+ReSCIA derives the full FH closure of their guarded union; exact mutual inclusion is checked before editing.
+One ordered imputation call per partition; the local donor pool is not split by context or progress batch.
+Localisation uses six PSOCK workers registered with doParallel; imputation retains shared donor state and order.
+Costs in comparisons count all 71 original response fields; three derived auxiliaries are reported separately.
+D12/DX4 model presence. Newly required text uses the same supplementary reconstruction as the SCIA baseline.
+Local exact-cover certificates concern the current partition including its owned auxiliaries, conditional on fixed incoming fields.
+They do not certify a global minimum over 71 responses across dependent partitions.
+Timing scopes differ: the native GENIMP combines localisation and imputation; ReSCIA reports these separately.
+See baseline_SCIA timing files. Do not mix Linux functional-test timings with the Windows paper benchmark.
+This experiment belongs in pimassol/ReSCIA, not SSPICE-comparisons. Publish verified Windows results after review.

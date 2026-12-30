@@ -1,0 +1,7 @@
+Correzione gerarchica: minimo costo globale non certificato.
+Ogni variabile e modificabile in un solo blocco; i contesti sono fissi a 9.
+I record con blocchi irrisolti sono mantenuti nel CSV completo e segnalati.
+D12/DX4: le donazioni supplementari di testo sono tracciate separatamente.
+Le VAUX sono campi del modello SCIA; il loro costo influenza la selezione.
+Tempi DERIVAZ e GENIMP separati; confrontare fasi omogenee con SSPICE.
+Il checkpoint conserva lo stato: non e un comando di ripresa automatica.

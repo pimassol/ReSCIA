@@ -1,0 +1,9 @@
+Input unico: 30000 record, 10500 incoerenti; costo sulle 71 risposte originali.
+Risultato SSPICE riutilizzato: nessuna nuova correzione SSPICE.
+SCIA: stessi sei blocchi ordinati, contesti e fissita del vecchio confronto.
+P02: derivazione condizionata alle fissita; unione degli edit prima di un unico GENIMP.
+SCIA/GENIMP usa la localizzazione nativa; nessun certificato di minimo globale.
+I costi sui successi comuni sono in COSTI_CONFRONTO.csv, insieme=risolti_entrambi.
+La somma dei tempi DERIVAZ/GENIMP e il tempo della pipeline sono fasi diverse.
+I tempi della preverifica e del controllo indipendente finale sono separati.
+Il riferimento ammissibile non e usato come donatore o obiettivo di correzione.

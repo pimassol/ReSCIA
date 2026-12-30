@@ -21,3 +21,9 @@
 /data-work/
 /build/
 Rplots.pdf
+
+# Frozen, synthetic reproducibility artifacts for the published comparison.
+!experiments/FL525_20261230/**/*.dat
+!experiments/FL525_20261230/**/*.rds
+!experiments/FL525_20261230/**/*.tar.gz
+!experiments/FL525_20261230/archive/*.zip

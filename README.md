@@ -114,6 +114,29 @@ Inspect final validity, unresolved records and the diagnostic certificate
 fields. A separate global audit can be requested. Donor availability and
 user-imposed support restrictions remain distinct from logical feasibility.
 
+## FL525: frozen-input comparison, 30 December 2026
+
+The Windows run of 30 December 2026 uses **ReSCIA 0.7.3**, the same six
+ordered partitions as CONCORD/SCIA, 75 modeled fields and 657 explicit edits.
+Its frozen input contains 30,000 records: 19,500 initially valid and 10,500
+initially inconsistent. A separate, fully valid synthetic reference is retained
+for validation and is not supplied as a correction target or donor pool.
+
+Both methods correct all 10,500 inconsistent records, with no unresolved
+records or regressions and no changes to initially valid records. ReSCIA changes
+41,409 original response cells and CONCORD/SCIA 41,891, counted over all 71
+responses. Auxiliary changes are reported separately. All six required FH
+derivations complete; P02 uses the same five metadata-admitted fixed contexts
+as the native SCIA run. Exact localization uses six workers; one ordered
+imputation per block retains the unsplit local donor pool.
+
+The [complete reproducible experiment](https://github.com/pimassol/ReSCIA/tree/main/experiments/FL525_20261230) contains both frozen datasets,
+the native input, package source, scripts, complete Windows outputs, SCIA
+baseline and an independent Python audit. Local certificates concern the
+completed block under fixed incoming values; they do not certify a global
+minimum across dependent blocks. Earlier RSCIA 0.7.0 runs remain documented
+in `docs/VALIDATION.md` as historical experiments with different input.
+
 ## Validation and development
 
 Eight regression scripts cover the public API, derivation, exact and greedy
